@@ -313,6 +313,14 @@
  },
  {
   "value": {
+   "example": "// GetKclMigrationOriginal: Get the original files for a KCL migration.\n// \n// Returns the project as it was before migration, keyed by file path. Only the user who started the migration can retrieve it.\n// \n// \n// Parameters\n// \n// \t- `operationId`: A UUID usually v4 or v7\n// \n// GetKclMigrationOriginal: Get the original files for a KCL migration.\n// Returns the project as it was before migration, keyed by file path. Only the user who started the migration can retrieve it.\n//\n// Parameters\n//\n//   - `operationId`: A UUID usually v4 or v7\nfunc ExampleMlService_GetKclMigrationOriginal() {\n\tclient, err := kittycad.NewClientFromEnv(\"your apps user agent\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tresult, err := client.Ml.GetKclMigrationOriginal(kittycad.ParseUUID(\"6ba7b810-9dad-11d1-80b4-00c04fd430c8\"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tfmt.Printf(\"%#v\", result)\n\n}\n",
+   "libDocsLink": "https://pkg.go.dev/github.com/kittycad/kittycad.go/#MlService.GetKclMigrationOriginal"
+  },
+  "op": "add",
+  "path": "/paths/~1ml~1kcl~1migrations~1{operation_id}~1original/get/x-go"
+ },
+ {
+  "value": {
    "example": "// GetAuthorizationRequest: Get a pending OAuth 2.0 authorization request for the consent page.\n// \n// \n// Parameters\n// \n// \t- `requestId`: A UUID usually v4 or v7\n// \n// GetAuthorizationRequest: Get a pending OAuth 2.0 authorization request for the consent page.\n// Parameters\n//\n//   - `requestId`: A UUID usually v4 or v7\nfunc ExampleOauth2Service_GetAuthorizationRequest() {\n\tclient, err := kittycad.NewClientFromEnv(\"your apps user agent\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tresult, err := client.Oauth2.GetAuthorizationRequest(kittycad.ParseUUID(\"6ba7b810-9dad-11d1-80b4-00c04fd430c8\"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tfmt.Printf(\"%#v\", result)\n\n}\n",
    "libDocsLink": "https://pkg.go.dev/github.com/kittycad/kittycad.go/#Oauth2Service.GetAuthorizationRequest"
   },

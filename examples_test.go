@@ -926,6 +926,27 @@ func ExampleMlService_CreateKclCodeCompletions() {
 
 }
 
+// GetKclMigrationOriginal: Get the original files for a KCL migration.
+// Returns the project as it was before migration, keyed by file path. Only the user who started the migration can retrieve it.
+//
+// Parameters
+//
+//   - `operationId`: A UUID usually v4 or v7
+func ExampleMlService_GetKclMigrationOriginal() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Ml.GetKclMigrationOriginal(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
 // GetAuthorizationRequest: Get a pending OAuth 2.0 authorization request for the consent page.
 // Parameters
 //
