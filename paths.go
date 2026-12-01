@@ -2035,6 +2035,56 @@ func (s *MlService) CreateKclCodeCompletions(body KclCodeCompletionRequest) (*Kc
 
 }
 
+// GetKclMigrationOriginal: Get the original files for a KCL migration.
+// Returns the project as it was before migration, keyed by file path. Only the user who started the migration can retrieve it.
+//
+// Parameters
+//
+//   - `operationId`: A UUID usually v4 or v7
+func (s *MlService) GetKclMigrationOriginal(operationId UUID) (*map[string][]int, error) {
+	// Create the url.
+	path := "/ml/kcl/migrations/{{.operation_id}}/original"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"operation_id": operationId.String(),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded map[string][]int
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // GetAuthorizationRequest: Get a pending OAuth 2.0 authorization request for the consent page.
 // Parameters
 //
