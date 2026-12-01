@@ -4264,7 +4264,7 @@ type KclMigrationRequest struct {
 
 // KclMigrationResult: A migration's terminal outcome and validation evidence.
 type KclMigrationResult struct {
-	// ConversionNotStarted: Confirmed rejection or failure before conversion started. Only unsuccessful attempts may set this; API excludes them from the daily attempt allowance. Missing evidence defaults to counting the attempt.
+	// ConversionNotStarted: The worker confirmed that conversion never started. Defaults to false.
 	ConversionNotStarted bool `json:"conversion_not_started" yaml:"conversion_not_started" schema:"conversion_not_started"`
 	// Detail: User-facing outcome or failure explanation.
 	Detail string `json:"detail" yaml:"detail" schema:"detail,required"`
