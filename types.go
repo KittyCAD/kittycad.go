@@ -93,6 +93,9 @@ type APIError struct {
 	Message string `json:"message" yaml:"message" schema:"message,required"`
 }
 
+// APIEvent: APIEvent: Resource notifications supported by the event stream.
+type APIEvent any
+
 // APIToken: An API token.
 // These are used to authenticate users with Bearer authentication.
 type APIToken struct {
@@ -137,6 +140,60 @@ type APITokenWithFullToken struct {
 	UpdatedAt Time `json:"updated_at" yaml:"updated_at" schema:"updated_at,required"`
 	// UserID: The ID of the user that owns the API token.
 	UserID UUID `json:"user_id" yaml:"user_id" schema:"user_id,required"`
+}
+
+// APIeventChanges: A current project snapshot was saved, including initial creation.
+type APIeventChanges struct {
+	// Changes: Changed and removed files, or null when a full manifest refresh is needed.
+	Changes []ProjectFileChange `json:"changes" yaml:"changes" schema:"changes"`
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ParentRevision: Version used as the base for the changes, absent on creation.
+	ParentRevision UUID `json:"parent_revision" yaml:"parent_revision" schema:"parent_revision"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Revision: A UUID usually v4 or v7
+	Revision UUID `json:"revision" yaml:"revision" schema:"revision,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// APIeventCreatedAt: Project metadata changed without a content save.
+type APIeventCreatedAt struct {
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// APIeventID: Project ownership changed. Refetch it to check current access.
+type APIeventID struct {
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// APIeventParentRevision: A project was deleted.
+type APIeventParentRevision struct {
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
 // AccessDenied is the type definition for a AccessDenied.
@@ -396,6 +453,10 @@ type AnnotationBasicDimension struct {
 	PlaneID UUID `json:"plane_id" yaml:"plane_id" schema:"plane_id,required"`
 	// Precision: Number of decimal places to use when displaying tolerance and dimension values
 	Precision int `json:"precision" yaml:"precision" schema:"precision,required"`
+	// Prefix: Prefix text which will appear before the basic dimension (a newline can be used to position text above)
+	Prefix string `json:"prefix" yaml:"prefix" schema:"prefix"`
+	// Suffix: Suffix text which will appear after the basic dimension (a newline can be used to position text below)
+	Suffix string `json:"suffix" yaml:"suffix" schema:"suffix"`
 	// ToEdgeReference: Edge reference to use to measure the dimension to If both `to_entity_id` and `to_edge_reference` are provided, `to_edge_reference` takes precedence. Note - If no "to" entity is provided, then a single leader is used to annotate the dimension.
 	ToEdgeReference EdgeSpecifier `json:"to_edge_reference" yaml:"to_edge_reference" schema:"to_edge_reference"`
 	// ToEntityID: Entity to measure the dimension to
@@ -436,9 +497,9 @@ type AnnotationFeatureControl struct {
 	PlaneID UUID `json:"plane_id" yaml:"plane_id" schema:"plane_id,required"`
 	// Precision: Number of decimal places to use when displaying tolerance and dimension values
 	Precision int `json:"precision" yaml:"precision" schema:"precision,required"`
-	// Prefix: Prefix text which will appear before the basic dimension
+	// Prefix: Prefix text which will appear before the basic dimension (a newline can be used to position text above)
 	Prefix string `json:"prefix" yaml:"prefix" schema:"prefix"`
-	// Suffix: Suffix text which will appear after the basic dimension
+	// Suffix: Suffix text which will appear after the basic dimension (a newline can be used to position text below)
 	Suffix string `json:"suffix" yaml:"suffix" schema:"suffix"`
 }
 
@@ -496,6 +557,8 @@ type AnnotationLineEndOptions struct {
 type AnnotationMbdBasicDimension struct {
 	// Dimension: The explicitly defined dimension. Only required if the measurement is not automatically calculated.
 	Dimension float64 `json:"dimension" yaml:"dimension" schema:"dimension"`
+	// OverrideText: If provided, all content within the basic dimension is overridden by the given text.
+	OverrideText string `json:"override_text" yaml:"override_text" schema:"override_text"`
 	// Symbol: Type of symbol to use for this dimension (if required)
 	Symbol MbdSymbol `json:"symbol" yaml:"symbol" schema:"symbol"`
 	// Tolerance: The tolerance of the dimension
@@ -990,6 +1053,24 @@ type AsyncAPICallOutputStartedAt struct {
 	UpdatedAt Time `json:"updated_at" yaml:"updated_at" schema:"updated_at,required"`
 	// UserID: The user ID of the user who created the API call.
 	UserID UUID `json:"user_id" yaml:"user_id" schema:"user_id,required"`
+}
+
+// AttachmentByID is the type definition for a AttachmentByID.
+type AttachmentByID struct {
+	// AttachmentID: Logical UUID from the request.
+	AttachmentID UUID `json:"attachment_id" yaml:"attachment_id" schema:"attachment_id,required"`
+	// File: Fetched attachment.
+	File MlCopilotFile `json:"file" yaml:"file" schema:"file,required"`
+	// Role: Authoritative role of the persisted message.
+	Role MlMessageRole `json:"role" yaml:"role" schema:"role,required"`
+}
+
+// AttachmentByIdError is the type definition for a AttachmentByIdError.
+type AttachmentByIdError struct {
+	// AttachmentID: Logical UUID from the request.
+	AttachmentID UUID `json:"attachment_id" yaml:"attachment_id" schema:"attachment_id,required"`
+	// Detail: Client-readable error detail.
+	Detail string `json:"detail" yaml:"detail" schema:"detail,required"`
 }
 
 // AttachmentRef: Coordinates for fetching a persisted attachment on demand.
@@ -1539,9 +1620,6 @@ type ClosestEdge struct {
 }
 
 // CodeLanguage: The language code is written in.
-// <details><summary>JSON schema</summary>
-//
-// ```json { "description": "The language code is written in.", "oneOf": [ { "description": "The `go` programming language.", "type": "string", "enum": [ "go" ] }, { "description": "The `python` programming language.", "type": "string", "enum": [ "python" ] }, { "description": "The `node` programming language.", "type": "string", "enum": [ "node" ] } ] } ``` </details>
 type CodeLanguage string
 
 const (
@@ -1554,9 +1632,6 @@ const (
 )
 
 // CodeOption: `CodeOption`
-// <details><summary>JSON schema</summary>
-//
-// ```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details>
 type CodeOption string
 
 const (
@@ -1569,9 +1644,6 @@ const (
 )
 
 // CodeOutput: Output of the code being executed.
-// <details><summary>JSON schema</summary>
-//
-// ```json { "description": "Output of the code being executed.", "type": "object", "properties": { "output_files": { "description": "The contents of the files requested if they were passed.", "type": "array", "items": { "$ref": "#/components/schemas/OutputFile" } }, "stderr": { "description": "The stderr of the code.", "default": "", "type": "string" }, "stdout": { "description": "The stdout of the code.", "default": "", "type": "string" } } } ``` </details>
 type CodeOutput struct {
 	// OutputFiles: The contents of the files requested if they were passed.
 	OutputFiles []OutputFile `json:"output_files" yaml:"output_files" schema:"output_files"`
@@ -1779,6 +1851,8 @@ type CreatePlanarSurface struct {
 
 // CreateProjectLibraryRequest: Request to create a cloud project library.
 type CreateProjectLibraryRequest struct {
+	// Description: Optional description in Markdown.
+	Description string `json:"description" yaml:"description" schema:"description"`
 	// Name: Display name for the library.
 	Name string `json:"name" yaml:"name" schema:"name,required"`
 	// Scope: Whether the library belongs to the user or their active organization.
@@ -3235,6 +3309,56 @@ type FactoryCustomerQuote struct {
 	TotalBeforeTaxCents int `json:"total_before_tax_cents" yaml:"total_before_tax_cents" schema:"total_before_tax_cents,required"`
 }
 
+// FactoryInvoiceDocument: A settled Zoo invoice and its itemized purchase.
+type FactoryInvoiceDocument struct {
+	// Invoice: Invoice identity and totals.
+	Invoice FactoryInvoiceSummary `json:"invoice" yaml:"invoice" schema:"invoice,required"`
+	// Lines: Manufacturing and shipping charges in invoice order.
+	Lines []FactoryInvoiceLine `json:"lines" yaml:"lines" schema:"lines,required"`
+	// ReceiptUrl: Stripe receipt for the card charge, when available.
+	ReceiptUrl string `json:"receipt_url" yaml:"receipt_url" schema:"receipt_url"`
+}
+
+// FactoryInvoiceLine: An item on a paid Factory invoice.
+type FactoryInvoiceLine struct {
+	// AmountCents: Charge before credits and tax, in cents.
+	AmountCents int `json:"amount_cents" yaml:"amount_cents" schema:"amount_cents,required"`
+	// Description: Customer-visible line description.
+	Description string `json:"description" yaml:"description" schema:"description,required"`
+}
+
+// FactoryInvoiceSummary: A paid Factory invoice issued by Zoo. Amounts are in USD cents.
+type FactoryInvoiceSummary struct {
+	// CreditsAppliedCents: Zoo credits applied to this purchase.
+	CreditsAppliedCents int `json:"credits_applied_cents" yaml:"credits_applied_cents" schema:"credits_applied_cents,required"`
+	// Currency: Currency of the invoice.
+	Currency string `json:"currency" yaml:"currency" schema:"currency,required"`
+	// ID: Zoo billing invoice ID.
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// IssuedAt: When Zoo issued the paid invoice.
+	IssuedAt Time `json:"issued_at" yaml:"issued_at" schema:"issued_at,required"`
+	// JobID: Manufacturing job covered by this invoice.
+	JobID UUID `json:"job_id" yaml:"job_id" schema:"job_id,required"`
+	// Number: Invoice number assigned at settlement.
+	Number string `json:"number" yaml:"number" schema:"number,required"`
+	// QuoteID: Purchased offer.
+	QuoteID UUID `json:"quote_id" yaml:"quote_id" schema:"quote_id,required"`
+	// SubtotalCents: Manufacturing and shipping before credits and tax.
+	SubtotalCents int `json:"subtotal_cents" yaml:"subtotal_cents" schema:"subtotal_cents,required"`
+	// TaxCents: Tax assessed by Stripe Tax.
+	TaxCents int `json:"tax_cents" yaml:"tax_cents" schema:"tax_cents,required"`
+	// TotalCents: Amount paid after credits and tax.
+	TotalCents int `json:"total_cents" yaml:"total_cents" schema:"total_cents,required"`
+}
+
+// FactoryInvoiceSummaryResultsPage: A single page of results
+type FactoryInvoiceSummaryResultsPage struct {
+	// Items: list of items on this page of results
+	Items []FactoryInvoiceSummary `json:"items" yaml:"items" schema:"items,required"`
+	// NextPage: token used to fetch the next page of results (if any)
+	NextPage string `json:"next_page" yaml:"next_page" schema:"next_page"`
+}
+
 // FactoryJobResponse: Response returned when a Factory job is created. Only customer-facing ids are exposed: the job id (the customer's reference) and its current version id. The internal Help Desk thread id is deliberately NOT returned (internal-only per the ERD).
 type FactoryJobResponse struct {
 	// CurrentVersionID: The newly submitted Factory version id of the job.
@@ -3243,6 +3367,20 @@ type FactoryJobResponse struct {
 	ID UUID `json:"id" yaml:"id" schema:"id,required"`
 	// Status: The workflow status after submission (`new` for creation, `quoting` for a revision).
 	Status string `json:"status" yaml:"status" schema:"status,required"`
+}
+
+// FactoryPaymentAuthorization: Authorize only the reviewed price on the reviewed card.
+type FactoryPaymentAuthorization struct {
+	// AuthorizedAmountCents: Exact final USD amount shown on the payment button.
+	AuthorizedAmountCents int `json:"authorized_amount_cents" yaml:"authorized_amount_cents" schema:"authorized_amount_cents,required"`
+	// ExpectedPaymentMethodID: Exact default card shown to the buyer. Omitted if no card is charged.
+	ExpectedPaymentMethodID string `json:"expected_payment_method_id" yaml:"expected_payment_method_id" schema:"expected_payment_method_id"`
+	// PaymentAttemptID: Reuse this identity for every retry and any card authentication.
+	PaymentAttemptID UUID `json:"payment_attempt_id" yaml:"payment_attempt_id" schema:"payment_attempt_id,required"`
+	// TaxCalculationID: Frozen tax calculation displayed in the quote. Omitted for a fully funded order.
+	TaxCalculationID string `json:"tax_calculation_id" yaml:"tax_calculation_id" schema:"tax_calculation_id"`
+	// UseCredits: Apply the selected Zoo wallet credits.
+	UseCredits bool `json:"use_credits" yaml:"use_credits" schema:"use_credits,required"`
 }
 
 // FactoryQuoteAcceptance: A paid invoice and the manufacturing job it releases for production.
@@ -3255,6 +3393,12 @@ type FactoryQuoteAcceptance struct {
 
 // FactoryQuoteDetail: A published customer offer and its current checkout amounts.
 type FactoryQuoteDetail struct {
+	// DefaultPaymentMethod: The owning account's actual default card, when one is available.
+	DefaultPaymentMethod PaymentMethod `json:"default_payment_method" yaml:"default_payment_method" schema:"default_payment_method"`
+	// LegacyInvoice: Existing unpaid Stripe invoice for a purchase that predates Zoo Factory invoices.
+	LegacyInvoice Invoice `json:"legacy_invoice" yaml:"legacy_invoice" schema:"legacy_invoice"`
+	// PaymentAttempt: Terms of a purchase already started, including from another browser.
+	PaymentAttempt FactoryPaymentAuthorization `json:"payment_attempt" yaml:"payment_attempt" schema:"payment_attempt"`
 	// Pricing: Shipping, tax, credits, and cash due for the selected payment attempt.
 	Pricing FactoryQuotePreview `json:"pricing" yaml:"pricing" schema:"pricing,required"`
 	// Quote: The customer-visible offer, excluding internal costs and worksheet notes.
@@ -3279,6 +3423,8 @@ type FactoryQuotePreview struct {
 	ShippingCents int `json:"shipping_cents" yaml:"shipping_cents" schema:"shipping_cents,required"`
 	// SubtotalCents: Manufacturing price before shipping and tax.
 	SubtotalCents int `json:"subtotal_cents" yaml:"subtotal_cents" schema:"subtotal_cents,required"`
+	// TaxCalculationID: Stripe Tax calculation for this exact checkout. Fully funded purchases have none.
+	TaxCalculationID string `json:"tax_calculation_id" yaml:"tax_calculation_id" schema:"tax_calculation_id"`
 	// TaxCents: Tax calculated by Stripe.
 	TaxCents int `json:"tax_cents" yaml:"tax_cents" schema:"tax_cents,required"`
 	// TotalCents: Manufacturing, shipping, and tax combined.
@@ -3323,8 +3469,6 @@ const (
 	FeatureExecutionJobs Feature = "execution_jobs"
 	// FeatureHostedMcp: Enables the authenticated hosted MCP proxy.
 	FeatureHostedMcp Feature = "hosted_mcp"
-	// FeatureOrgDatasetCloudProjects: Store org dataset conversions in organization-shared cloud project libraries.
-	FeatureOrgDatasetCloudProjects Feature = "org_dataset_cloud_projects"
 	// FeatureOrgDatasetReferenceFiles: Ingest documents and images in org datasets using cloud projects.
 	FeatureOrgDatasetReferenceFiles Feature = "org_dataset_reference_files"
 	// FeatureRedirectToGovcloud: Immediately redirect to our Govcloud environment (zoogov.dev).
@@ -4760,6 +4904,14 @@ type MlCopilotMessageClientCommandResponse struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
+// MlCopilotMessageFetchAttachmentByID: Fetch one persisted attachment by its logical UUID in the active conversation.
+type MlCopilotMessageFetchAttachmentByID struct {
+	// AttachmentID: Stable logical attachment UUID.
+	AttachmentID UUID `json:"attachment_id" yaml:"attachment_id" schema:"attachment_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
 // MlCopilotMessageFetchAttachments: Request persisted attachments from conversation history over the active websocket.
 type MlCopilotMessageFetchAttachments struct {
 	// Indices: In-row attachment indices to retrieve.
@@ -4968,6 +5120,18 @@ type MlCopilotServerMessageAccessDenied struct {
 type MlCopilotServerMessageActivity struct {
 	// Activity:
 	Activity any `json:"activity" yaml:"activity" schema:"activity,required"`
+}
+
+// MlCopilotServerMessageAttachmentByID: An attachment returned in response to FetchAttachmentById.
+type MlCopilotServerMessageAttachmentByID struct {
+	// AttachmentByID:
+	AttachmentByID AttachmentByID `json:"attachment_by_id" yaml:"attachment_by_id" schema:"attachment_by_id,required"`
+}
+
+// MlCopilotServerMessageAttachmentByIdError: A failure specific to a UUID fetch, independent of generation.
+type MlCopilotServerMessageAttachmentByIdError struct {
+	// AttachmentByIdError:
+	AttachmentByIdError AttachmentByIdError `json:"attachment_by_id_error" yaml:"attachment_by_id_error" schema:"attachment_by_id_error,required"`
 }
 
 // MlCopilotServerMessageAttachments: Persisted attachments fetched over the websocket on demand.
@@ -8383,9 +8547,6 @@ type OriginTypeOrigin struct {
 }
 
 // OutputFile: Output file contents.
-// <details><summary>JSON schema</summary>
-//
-// ```json { "description": "Output file contents.", "type": "object", "properties": { "contents": { "description": "The contents of the file. This is base64 encoded so we can ensure it is UTF-8 for JSON.", "type": "string" }, "name": { "description": "The name of the file.", "default": "", "type": "string" } } } ``` </details>
 type OutputFile struct {
 	// Contents: The contents of the file. This is base64 encoded so we can ensure it is UTF-8 for JSON.
 	Contents string `json:"contents" yaml:"contents" schema:"contents"`
@@ -9033,6 +9194,16 @@ type ProjectEntityToPlane struct {
 	ProjectedPoints []Point3D `json:"projected_points" yaml:"projected_points" schema:"projected_points,required"`
 }
 
+// ProjectFileChange: A file added, replaced, or removed in a saved project snapshot.
+type ProjectFileChange struct {
+	// FileID: File ID in the saved version. Null means the path was removed.
+	FileID UUID `json:"file_id" yaml:"file_id" schema:"file_id"`
+	// RelativePath: Relative file path in the project.
+	RelativePath string `json:"relative_path" yaml:"relative_path" schema:"relative_path,required"`
+	// Sha256: Hex-encoded SHA-256 of the new contents, when known.
+	Sha256 string `json:"sha256" yaml:"sha256" schema:"sha256"`
+}
+
 // ProjectFileResponse: Owner-visible metadata for one stored project file.
 type ProjectFileResponse struct {
 	// ByteSize: File size in bytes.
@@ -9057,17 +9228,19 @@ type ProjectFileResponse struct {
 
 // ProjectLibraryResponse: A cloud project library visible to the caller.
 type ProjectLibraryResponse struct {
-	// CanManage: Whether the caller may rename or delete this library.
+	// CanManage: Whether the caller may update or delete this library.
 	CanManage bool `json:"can_manage" yaml:"can_manage" schema:"can_manage,required"`
 	// CreatedAt: When the library was created.
 	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// Description: Description in Markdown, if set.
+	Description string `json:"description" yaml:"description" schema:"description"`
 	// ID: Unique library identifier.
 	ID UUID `json:"id" yaml:"id" schema:"id,required"`
 	// Name: Display name, preserving the owner's capitalization.
 	Name string `json:"name" yaml:"name" schema:"name,required"`
 	// OrgID: Organization owner; null for a personal library.
 	OrgID UUID `json:"org_id" yaml:"org_id" schema:"org_id"`
-	// Revision: Opaque revision token required when renaming or deleting the library.
+	// Revision: Opaque revision token required when updating or deleting the library.
 	Revision string `json:"revision" yaml:"revision" schema:"revision,required"`
 	// Source: Application that created the library. Cannot be changed after creation.
 	Source KclProjectLibrarySource `json:"source" yaml:"source" schema:"source,required"`
@@ -9500,6 +9673,34 @@ type PublicProjectVoteResponse struct {
 	Liked bool `json:"liked" yaml:"liked" schema:"liked,required"`
 }
 
+// PurchaseOutcome: Payment state returned to the authorized purchaser.
+type PurchaseOutcome struct {
+	// ClientSecret: Authentication details for this card, present only while action is required.
+	ClientSecret string `json:"client_secret" yaml:"client_secret" schema:"client_secret"`
+	// CreditsCents: Total Zoo credits applied, in USD cents.
+	CreditsCents int `json:"credits_cents" yaml:"credits_cents" schema:"credits_cents,required"`
+	// PaymentAttemptID: Stable purchase identity shared with the Zoo invoice.
+	PaymentAttemptID UUID `json:"payment_attempt_id" yaml:"payment_attempt_id" schema:"payment_attempt_id,required"`
+	// Status: Current payment state.
+	Status PurchaseStatus `json:"status" yaml:"status" schema:"status,required"`
+}
+
+// PurchaseStatus: Current state of a Factory purchase.
+type PurchaseStatus string
+
+const (
+	// PurchaseStatusRequiresReview: Changed checkout terms require another explicit review.
+	PurchaseStatusRequiresReview PurchaseStatus = "requires_review"
+	// PurchaseStatusPaid: The invoice is paid and the job entered production.
+	PurchaseStatusPaid PurchaseStatus = "paid"
+	// PurchaseStatusRequiresAction: The buyer must authenticate the selected card before server confirmation.
+	PurchaseStatusRequiresAction PurchaseStatus = "requires_action"
+	// PurchaseStatusProcessing: Settlement remains pending at the provider.
+	PurchaseStatusProcessing PurchaseStatus = "processing"
+	// PurchaseStatusDeclined: The payment was canceled and the job and its wallet funding were released.
+	PurchaseStatusDeclined PurchaseStatus = "declined"
+)
+
 // QueryEntityType: The response from the `QueryEntityType` command.
 type QueryEntityType struct {
 	// Reference: How to reference the provided entity using face ids.
@@ -9668,12 +9869,14 @@ const (
 type RemoveSceneObjects struct {
 }
 
-// RenameProjectLibraryRequest: Request to rename a cloud project library.
+// RenameProjectLibraryRequest: Request to update a cloud project library.
 type RenameProjectLibraryRequest struct {
+	// Description: Markdown description. Omit to keep the current value or send null to clear it.
+	Description string `json:"description" yaml:"description" schema:"description"`
 	// ExpectedRevision: Revision returned by the last library read.
 	ExpectedRevision string `json:"expected_revision" yaml:"expected_revision" schema:"expected_revision,required"`
-	// Name: New display name.
-	Name string `json:"name" yaml:"name" schema:"name,required"`
+	// Name: New display name. Omit to keep the current name.
+	Name string `json:"name" yaml:"name" schema:"name"`
 }
 
 // Replay is the type definition for a Replay.
@@ -9684,6 +9887,8 @@ type Replay struct {
 
 // ReplayPage is the type definition for a ReplayPage.
 type ReplayPage struct {
+	// AttachmentIds: Logical UUID strings mapped to positional references verified for this page. Present only for opted-in clients. Unlisted attachments still use positional fetch.
+	AttachmentIds map[string]AttachmentRef `json:"attachment_ids" yaml:"attachment_ids" schema:"attachment_ids"`
 	// ConversationID: Conversation whose history this page belongs to.
 	ConversationID UUID `json:"conversation_id" yaml:"conversation_id" schema:"conversation_id,required"`
 	// Messages: Canonical message bytes in chronological order, as in `Replay`.

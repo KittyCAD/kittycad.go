@@ -28,6 +28,8 @@ type Client struct {
 	Beta *BetaService
 	// Constant: Constants. These are helpful as helpers.
 	Constant *ConstantService
+	// Event: Phase 1 provides live notifications published in the same API region as the authenticated event stream. Changes published in other regions are not pushed.
+	Event *EventService
 	// Executor: Endpoints that allow for code execution or creation of code execution environments.
 	Executor *ExecutorService
 	// Factory: Operations for submitting and managing Factory manufacturing jobs.
@@ -79,6 +81,9 @@ type BetaService service
 
 // ConstantService: Constants. These are helpful as helpers.
 type ConstantService service
+
+// EventService: Phase 1 provides live notifications published in the same API region as the authenticated event stream. Changes published in other regions are not pushed.
+type EventService service
 
 // ExecutorService: Endpoints that allow for code execution or creation of code execution environments.
 type ExecutorService service
