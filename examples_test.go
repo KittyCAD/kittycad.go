@@ -645,13 +645,7 @@ func ExampleFileService_CreateDensity() {
 // Parameters
 //
 //   - `lang`: The language code is written in.
-//
-//     <details><summary>JSON schema</summary>
-//
-//     ```json { "description": "The language code is written in.", "oneOf": [ { "description": "The `go` programming language.", "type": "string", "enum": [ "go" ] }, { "description": "The `python` programming language.", "type": "string", "enum": [ "python" ] }, { "description": "The `node` programming language.", "type": "string", "enum": [ "node" ] } ] } ``` </details>
-//
 //   - `output`
-//
 //   - `body`
 func ExampleExecutorService_CreateFileExecution() {
 	client, err := kittycad.NewClientFromEnv("your apps user agent")
@@ -824,11 +818,6 @@ func ExampleMlService_ListConversationsForUser() {
 // Parameters
 //
 //   - `codeOption`: `CodeOption`
-//
-//     <details><summary>JSON schema</summary>
-//
-//     ```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details>
-//
 //   - `body`
 func ExampleMlService_CreateProprietaryToKcl() {
 	client, err := kittycad.NewClientFromEnv("your apps user agent")
@@ -1012,6 +1001,7 @@ func ExampleOauth2Service_DenyAuthorizationRequest() {
 //   - `redirectUri`
 //   - `state`
 //   - `scope`: OAuth 2.0 scopes encoded as a space-delimited string.
+//   - `resource`
 //   - `codeChallenge`
 //   - `codeChallengeMethod`: The PKCE code challenge method.
 func ExampleOauth2Service_Authorize() {
@@ -1020,7 +1010,7 @@ func ExampleOauth2Service_Authorize() {
 		panic(err)
 	}
 
-	if err := client.Oauth2.Authorize("", kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.URL{&url.URL{Scheme: "https", Host: "example.com"}}, "some-string", "some-string", "some-string", ""); err != nil {
+	if err := client.Oauth2.Authorize("", "some-string", kittycad.URL{&url.URL{Scheme: "https", Host: "example.com"}}, "some-string", "some-string", "some-string", "some-string", ""); err != nil {
 		panic(err)
 	}
 
@@ -1168,7 +1158,7 @@ func ExampleOauth2Service_Token() {
 		panic(err)
 	}
 
-	if err := client.Oauth2.Token(kittycad.Oauth2TokenRequestForm{ClientID: kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), Code: "some-string", CodeVerifier: "some-string", GrantType: "", RedirectUri: kittycad.URL{&url.URL{Scheme: "https", Host: "example.com"}}, RefreshToken: "some-string"}); err != nil {
+	if err := client.Oauth2.Token(kittycad.Oauth2TokenRequestForm{ClientID: "some-string", Code: "some-string", CodeVerifier: "some-string", GrantType: "", RedirectUri: kittycad.URL{&url.URL{Scheme: "https", Host: "example.com"}}, RefreshToken: "some-string", Resource: "some-string"}); err != nil {
 		panic(err)
 	}
 
@@ -1186,7 +1176,7 @@ func ExampleOauth2Service_TokenRevoke() {
 		panic(err)
 	}
 
-	if err := client.Oauth2.TokenRevoke(kittycad.TokenRevokeRequestForm{ClientID: kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), ClientSecret: "some-string", Token: "some-string"}); err != nil {
+	if err := client.Oauth2.TokenRevoke(kittycad.TokenRevokeRequestForm{ClientID: "some-string", ClientSecret: "some-string", Token: "some-string"}); err != nil {
 		panic(err)
 	}
 
@@ -1820,7 +1810,7 @@ func ExampleOrgService_GetDatasetConversionStats() {
 }
 
 // UploadDatasetFiles: Upload source files into a Zoo-managed dataset.
-// This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When both `org_dataset_cloud_projects` and `org_dataset_reference_files` are enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative.
+// This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When `org_dataset_reference_files` is enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative.
 //
 // Parameters
 //
@@ -1835,6 +1825,26 @@ func ExampleOrgService_UploadDatasetFiles() {
 	form := kittycad.NewMultipartForm()
 
 	result, err := client.Org.UploadDatasetFiles(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), form)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
+// ListOrgInvoices: List paid Factory invoices for your organization.
+// Parameters
+//
+//   - `limit`
+//   - `pageToken`
+func ExampleFactoryService_ListOrgInvoices() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Factory.ListOrgInvoices(123, "some-string")
 	if err != nil {
 		panic(err)
 	}
@@ -1925,6 +1935,25 @@ func ExampleFactoryService_GetOrgJobFile() {
 
 }
 
+// GetOrgInvoice: Get an itemized paid Factory invoice for your organization.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+func ExampleFactoryService_GetOrgInvoice() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Factory.GetOrgInvoice(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
 // GetOrgQuote: Get your organization's published Factory quote and current checkout amounts. Requires organization membership.
 // Parameters
 //
@@ -1947,7 +1976,7 @@ func ExampleFactoryService_GetOrgQuote() {
 
 }
 
-// AcceptOrgQuote: Accept your organization's current Factory quote and charge its default card. Requires organization membership.
+// AcceptOrgQuote: Recover an already-paid legacy Factory invoice for your organization.
 // Parameters
 //
 //   - `jobId`: A UUID usually v4 or v7
@@ -1982,6 +2011,27 @@ func ExampleFactoryService_DeclineOrgQuote() {
 	}
 
 	result, err := client.Factory.DeclineOrgQuote(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
+// PayOrgQuote: Pay for an organization Factory order at its reviewed total.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+//   - `quoteId`: A UUID usually v4 or v7
+//   - `body`: Authorize only the reviewed price on the reviewed card.
+func ExampleFactoryService_PayOrgQuote() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Factory.PayOrgQuote(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.FactoryPaymentAuthorization{AuthorizedAmountCents: 123, ExpectedPaymentMethodID: "some-string", PaymentAttemptID: kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), TaxCalculationID: "some-string", UseCredits: true})
 	if err != nil {
 		panic(err)
 	}
@@ -3823,6 +3873,29 @@ func ExampleUserService_EmailMarketingConsentSeenCreate() {
 
 }
 
+// User: Listen for project changes.
+// Streams notifications for the authenticated user's personal projects and active organization's projects.
+//
+// Returns text/event-stream. Authenticate with session cookies or a bearer token.
+//
+// Wait for `ready` before loading project state with a GET. The stream sends it once its subscriptions are active. Buffer events during the GET and repeat this sequence after reconnecting. Notifications are best effort and may be duplicated or arrive out of order. Missed events are not replayed; Last-Event-ID is ignored.
+//
+// Named events carry an ApiEvent JSON object. Supported events are project_changed, project_metadata_changed, project_access_changed, and project_deleted. A null changes list requires a full project manifest read. File IDs in project_changed belong to its immutable revision; use that version's download endpoint to read the notified bytes.
+func ExampleEventService_User() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Event.User()
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
 // GetSelfExtended: Get extended information about your user.
 // Get the user information for the authenticated user.
 //
@@ -3856,6 +3929,26 @@ func ExampleFactoryService_GetUserFinishes() {
 	}
 
 	result, err := client.Factory.GetUserFinishes(123, "some-string")
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
+// ListUserInvoices: List paid Factory invoices for your account.
+// Parameters
+//
+//   - `limit`
+//   - `pageToken`
+func ExampleFactoryService_ListUserInvoices() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Factory.ListUserInvoices(123, "some-string")
 	if err != nil {
 		panic(err)
 	}
@@ -3979,6 +4072,25 @@ func ExampleFactoryService_GetUserJobFile() {
 
 }
 
+// GetUserInvoice: Get an itemized paid Factory invoice for your account.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+func ExampleFactoryService_GetUserInvoice() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Factory.GetUserInvoice(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
 // GetUserQuote: Get your published Factory quote with its current shipping, tax, credits, and checkout total.
 // Parameters
 //
@@ -4001,7 +4113,7 @@ func ExampleFactoryService_GetUserQuote() {
 
 }
 
-// AcceptUserQuote: Accept your current Factory quote and immediately charge your default card. Production starts only after successful payment.
+// AcceptUserQuote: Recover an already-paid legacy Factory invoice. For new payments, use the quote payment endpoint.
 // Parameters
 //
 //   - `jobId`: A UUID usually v4 or v7
@@ -4036,6 +4148,27 @@ func ExampleFactoryService_DeclineUserQuote() {
 	}
 
 	result, err := client.Factory.DeclineUserQuote(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
+// PayUserQuote: Pay for a personal Factory order at its reviewed total.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+//   - `quoteId`: A UUID usually v4 or v7
+//   - `body`: Authorize only the reviewed price on the reviewed card.
+func ExampleFactoryService_PayUserQuote() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.Factory.PayUserQuote(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.FactoryPaymentAuthorization{AuthorizedAmountCents: 123, ExpectedPaymentMethodID: "some-string", PaymentAttemptID: kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), TaxCalculationID: "some-string", UseCredits: true})
 	if err != nil {
 		panic(err)
 	}
@@ -4678,7 +4811,7 @@ func ExampleProjectService_CreateLibrary() {
 		panic(err)
 	}
 
-	result, err := client.Project.CreateLibrary(kittycad.CreateProjectLibraryRequest{Name: "some-string", Scope: "", Source: ""})
+	result, err := client.Project.CreateLibrary(kittycad.CreateProjectLibraryRequest{Description: "some-string", Name: "some-string", Scope: "", Source: ""})
 	if err != nil {
 		panic(err)
 	}
@@ -4708,24 +4841,24 @@ func ExampleProjectService_DeleteLibrary() {
 
 }
 
-// RenameLibrary: Rename a library owned by the user or their active organization.
-// Send JSON containing `name` and `expected_revision`, using the library's `revision` from the last library list response. The personal owner or an admin of the active organization can rename the library. Names follow the same validation and uniqueness rules as library creation.
+// RenameLibrary: Update a library owned by the user or their active organization.
+// Send `expected_revision` from the last library response and at least one of `name` or `description`. Send a Markdown string to set the description, or `null` to clear it. Omitted fields retain their existing values. The personal owner or an admin of the active organization can update the library. Names follow the same validation and uniqueness rules as library creation.
 //
-// HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Renaming keeps the library ID, ownership, and project assignments unchanged.
+// HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Updating keeps the library ID, ownership, and project assignments unchanged.
 //
-// Renaming doesn't change the library's source.
+// Updating doesn't change the library's source.
 //
 // Parameters
 //
 //   - `id`: A UUID usually v4 or v7
-//   - `body`: Request to rename a cloud project library.
+//   - `body`: Request to update a cloud project library.
 func ExampleProjectService_RenameLibrary() {
 	client, err := kittycad.NewClientFromEnv("your apps user agent")
 	if err != nil {
 		panic(err)
 	}
 
-	result, err := client.Project.RenameLibrary(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.RenameProjectLibraryRequest{ExpectedRevision: "some-string", Name: "some-string"})
+	result, err := client.Project.RenameLibrary(kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), kittycad.RenameProjectLibraryRequest{Description: "some-string", ExpectedRevision: "some-string", Name: "some-string"})
 	if err != nil {
 		panic(err)
 	}
@@ -5670,6 +5803,8 @@ func ExampleExecutorService_CreateTerm() {
 //
 // The general use-case is to fire off `{ type: "user", content: "my prompt goes here" }` messages and interpret the various message types that return.
 //
+// Fresh user message content is limited to 5,000 UTF-16 code units, matching JavaScript string length. Larger prompts receive an error before a turn starts; send larger text through `additional_files` instead. Attached files, project context, and replayed conversation history are outside this limit.
+//
 // Notable behavior: **ONLY KCL IS RETURNED.** It's a common misunderstanding that Zookeeper returns models in formats such as STEP and STL directly. This is incorrect. All outputs are in KCL, which can then be fed into the [Engine API](/docs/developer-tools/engine-api) (specifically the `exec_kcl_project` command) or the [Zoo CLI](/docs/developer-tools/cli/manual) (`zoo kcl snapshot ...`).
 //
 // In the future we may add a more direct method, but you can always rely on those.
@@ -5680,6 +5815,7 @@ func ExampleExecutorService_CreateTerm() {
 //   - `conversationId`
 //   - `replayAttachmentMode`: Controls whether replayed attachments are sent inline or fetched on demand.
 //   - `replayPagination`
+//   - `replayAttachmentIds`
 //   - `pr`
 //   - `body`: The types of messages that can be sent by the client to the server.
 func ExampleMlService_CopilotWs() {
@@ -5689,7 +5825,7 @@ func ExampleMlService_CopilotWs() {
 	}
 
 	// Create the websocket connection.
-	ws, err := client.Ml.CopilotWs(true, kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), "", true, 123, "")
+	ws, err := client.Ml.CopilotWs(true, kittycad.ParseUUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), "", true, true, 123, "")
 	if err != nil {
 		panic(err)
 	}
