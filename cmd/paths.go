@@ -132,6 +132,7 @@ func (function Path) getDescription(operation *openapi3.Operation) string {
 
 // Arg is an argument to a path function.
 type Arg struct {
+	PathToken   string
 	Name        string
 	Description string
 	Property    string
@@ -214,6 +215,9 @@ func (data *Data) generateMethod(_ *openapi3.T, method string, pathName string, 
 			Example:     example,
 		}
 
+		if p.Value.In == "path" {
+			arg.PathToken = cleanPath("{" + arg.Property + "}")
+		}
 		if arg.IsArray {
 			if p.Value.In != "query" || (p.Value.Style != "" && p.Value.Style != "form") || p.Value.Explode == nil || *p.Value.Explode {
 				return fmt.Errorf("array parameter %q requires non-exploded form query serialization", p.Value.Name)

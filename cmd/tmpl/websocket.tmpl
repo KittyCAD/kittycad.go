@@ -2,6 +2,11 @@
 func (s *{{.Tag}}Service) {{.Name}}({{range .Args -}}{{.Name}} {{.Type}},{{end -}}{{if .RequestBody}}body {{.RequestBody.Type}}{{end}}) (*websocket.Conn, error) {
 	// Create the url.
     path := "{{.Path}}"
+    {{range .Args -}}
+    {{if .PathToken -}}
+    path = strings.ReplaceAll(path, {{printf "%q" .PathToken}}, url.PathEscape({{.ToString}}))
+    {{end -}}
+    {{end -}}
 	targetURL := resolveRelative(s.client.server, path)
     {{if eq .Path "/ws/modeling/commands"}}
     // Pool selection and explicit false WebRTC must reach the API.
