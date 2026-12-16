@@ -13083,6 +13083,7 @@ func (s *MlService) CopilotWs(replay bool, conversationId UUID, replayAttachment
 func (s *MlService) ReasoningWs(id UUID, body any) (*websocket.Conn, error) {
 	// Create the url.
 	path := "/ws/ml/reasoning/{{.id}}"
+	path = strings.ReplaceAll(path, "{{.id}}", url.PathEscape(id.String()))
 	targetURL := resolveRelative(s.client.server, path)
 
 	headers := http.Header{}
