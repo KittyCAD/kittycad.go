@@ -93,6 +93,9 @@ type APIError struct {
 	Message string `json:"message" yaml:"message" schema:"message,required"`
 }
 
+// APIEvent: APIEvent: Resource notifications supported by the event stream.
+type APIEvent any
+
 // APIToken: An API token.
 // These are used to authenticate users with Bearer authentication.
 type APIToken struct {
@@ -137,6 +140,60 @@ type APITokenWithFullToken struct {
 	UpdatedAt Time `json:"updated_at" yaml:"updated_at" schema:"updated_at,required"`
 	// UserID: The ID of the user that owns the API token.
 	UserID UUID `json:"user_id" yaml:"user_id" schema:"user_id,required"`
+}
+
+// APIeventChanges: A current project snapshot was saved, including initial creation.
+type APIeventChanges struct {
+	// Changes: Changed and removed files, or null when a full manifest refresh is needed.
+	Changes []ProjectFileChange `json:"changes" yaml:"changes" schema:"changes"`
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ParentRevision: Version used as the base for the changes, absent on creation.
+	ParentRevision UUID `json:"parent_revision" yaml:"parent_revision" schema:"parent_revision"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Revision: A UUID usually v4 or v7
+	Revision UUID `json:"revision" yaml:"revision" schema:"revision,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// APIeventCreatedAt: Project metadata changed without a content save.
+type APIeventCreatedAt struct {
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// APIeventID: Project ownership changed. Refetch it to check current access.
+type APIeventID struct {
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// APIeventParentRevision: A project was deleted.
+type APIeventParentRevision struct {
+	// CreatedAt:
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// ID: A UUID usually v4 or v7
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// ProjectID: A UUID usually v4 or v7
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
 // AccessDenied is the type definition for a AccessDenied.
@@ -364,6 +421,83 @@ type AggregateUsageCollectionThresholdView struct {
 	Version int `json:"version" yaml:"version" schema:"version,required"`
 }
 
+// AnchorCreate: The response from `AnchorCreate`.
+type AnchorCreate struct {
+}
+
+// AnchorCreateParams: Parameters for deriving and adjusting an anchor frame from part geometry.
+type AnchorCreateParams struct {
+	// Location: Where to place the anchor
+	Location any `json:"location" yaml:"location" schema:"location,required"`
+	// Orientation: How to orient the anchor
+	Orientation any `json:"orientation" yaml:"orientation" schema:"orientation,required"`
+	// Transforms: These will get applied in order.
+	Transforms []AnchorTransform `json:"transforms" yaml:"transforms" schema:"transforms"`
+}
+
+// AnchorLocation: AnchorLocation: The location of an anchor specified using a face or edge.
+type AnchorLocation any
+
+// AnchorLocationEdge: A specific location on a specific edge. Useful for getting at a vertex.
+type AnchorLocationEdge struct {
+	// Edge:
+	Edge Edge `json:"edge" yaml:"edge" schema:"edge,required"`
+}
+
+// AnchorLocationFace: A specific location on a specific face.
+type AnchorLocationFace struct {
+	// Face:
+	Face Face `json:"face" yaml:"face" schema:"face,required"`
+}
+
+// AnchorOrientation: AnchorOrientation: The direction used to orient an anchor on part geometry.
+type AnchorOrientation any
+
+// AnchorOrientationEdgeDirection: Use the edge direction at the point on the edge closest to the anchor location.
+type AnchorOrientationEdgeDirection struct {
+	// EdgeDirection:
+	EdgeDirection EdgeDirection `json:"edge_direction" yaml:"edge_direction" schema:"edge_direction,required"`
+}
+
+// AnchorOrientationFaceNormal: Use the face normal at the point on the face closest to the anchor location.
+type AnchorOrientationFaceNormal struct {
+	// FaceNormal:
+	FaceNormal FaceNormal `json:"face_normal" yaml:"face_normal" schema:"face_normal,required"`
+}
+
+// AnchorTransform: AnchorTransform: An operation applied to an anchor frame in its local coordinates.
+type AnchorTransform any
+
+// AnchorTransformFlipZ: Reverse the direction of the anchor's local Z axis.
+type AnchorTransformFlipZ struct {
+	// FlipZ:
+	FlipZ map[string]any `json:"flip_z" yaml:"flip_z" schema:"flip_z,required"`
+}
+
+// AnchorTransformRotateAboutX: Rotate about the anchor's local X axis.
+type AnchorTransformRotateAboutX struct {
+	// RotateAboutX:
+	RotateAboutX RotateAboutX `json:"rotate_about_x" yaml:"rotate_about_x" schema:"rotate_about_x,required"`
+}
+
+// AnchorTransformRotateAboutY: Rotate about the anchor's local Y axis.
+type AnchorTransformRotateAboutY struct {
+	// RotateAboutY:
+	RotateAboutY RotateAboutY `json:"rotate_about_y" yaml:"rotate_about_y" schema:"rotate_about_y,required"`
+}
+
+// AnchorTransformRotateAboutZ: Rotate about the anchor's local Z axis.
+type AnchorTransformRotateAboutZ struct {
+	// RotateAboutZ:
+	RotateAboutZ RotateAboutZ `json:"rotate_about_z" yaml:"rotate_about_z" schema:"rotate_about_z,required"`
+}
+
+// AnchorTransformTranslate: Translate the anchor in its local coordinate system.
+type AnchorTransformTranslate struct {
+	// Translate:
+	Translate Translate `json:"translate" yaml:"translate" schema:"translate,required"`
+}
+
 // Angle: An angle, with a specific unit.
 type Angle struct {
 	// Unit: What unit is the measurement?
@@ -396,6 +530,10 @@ type AnnotationBasicDimension struct {
 	PlaneID UUID `json:"plane_id" yaml:"plane_id" schema:"plane_id,required"`
 	// Precision: Number of decimal places to use when displaying tolerance and dimension values
 	Precision int `json:"precision" yaml:"precision" schema:"precision,required"`
+	// Prefix: Prefix text which will appear before the basic dimension (a newline can be used to position text above)
+	Prefix string `json:"prefix" yaml:"prefix" schema:"prefix"`
+	// Suffix: Suffix text which will appear after the basic dimension (a newline can be used to position text below)
+	Suffix string `json:"suffix" yaml:"suffix" schema:"suffix"`
 	// ToEdgeReference: Edge reference to use to measure the dimension to If both `to_entity_id` and `to_edge_reference` are provided, `to_edge_reference` takes precedence. Note - If no "to" entity is provided, then a single leader is used to annotate the dimension.
 	ToEdgeReference EdgeSpecifier `json:"to_edge_reference" yaml:"to_edge_reference" schema:"to_edge_reference"`
 	// ToEntityID: Entity to measure the dimension to
@@ -436,9 +574,9 @@ type AnnotationFeatureControl struct {
 	PlaneID UUID `json:"plane_id" yaml:"plane_id" schema:"plane_id,required"`
 	// Precision: Number of decimal places to use when displaying tolerance and dimension values
 	Precision int `json:"precision" yaml:"precision" schema:"precision,required"`
-	// Prefix: Prefix text which will appear before the basic dimension
+	// Prefix: Prefix text which will appear before the basic dimension (a newline can be used to position text above)
 	Prefix string `json:"prefix" yaml:"prefix" schema:"prefix"`
-	// Suffix: Suffix text which will appear after the basic dimension
+	// Suffix: Suffix text which will appear after the basic dimension (a newline can be used to position text below)
 	Suffix string `json:"suffix" yaml:"suffix" schema:"suffix"`
 }
 
@@ -496,10 +634,18 @@ type AnnotationLineEndOptions struct {
 type AnnotationMbdBasicDimension struct {
 	// Dimension: The explicitly defined dimension. Only required if the measurement is not automatically calculated.
 	Dimension float64 `json:"dimension" yaml:"dimension" schema:"dimension"`
+	// OverrideText: If provided, all content within the basic dimension is overridden by the given text.
+	OverrideText string `json:"override_text" yaml:"override_text" schema:"override_text"`
 	// Symbol: Type of symbol to use for this dimension (if required)
 	Symbol MbdSymbol `json:"symbol" yaml:"symbol" schema:"symbol"`
-	// Tolerance: The tolerance of the dimension
+	// Tolerance: Deprecated; please use `tolerances` instead for both asymmetric and symmetric tolerance needs
 	Tolerance float64 `json:"tolerance" yaml:"tolerance" schema:"tolerance"`
+	// ToleranceDisplay: Tolerance display type, defaults to PlusMinus
+	ToleranceDisplay AnnotationMbdToleranceDisplay `json:"tolerance_display" yaml:"tolerance_display" schema:"tolerance_display"`
+	// Tolerances: Tolerance magnitudes in `[plus_magnitude, minus_magnitude]` order for either display mode. Both values must be nonnegative. Use two identical values for a symmetric tolerance. If provided, this field takes precedence over `tolerance`.
+	//
+	// For a nominal dimension of `10.00`, `[0.10, 0.05]` allows `+0.10` and `-0.05`, giving a lower limit of `9.95` and an upper limit of `10.10`.
+	Tolerances []float64 `json:"tolerances" yaml:"tolerances" schema:"tolerances"`
 }
 
 // AnnotationMbdControlFrame: Parameters for defining an MBD Geometric control frame
@@ -520,6 +666,16 @@ type AnnotationMbdControlFrame struct {
 	Tolerance float64 `json:"tolerance" yaml:"tolerance" schema:"tolerance,required"`
 }
 
+// AnnotationMbdDimensionCutType: What kind of cut to measure
+type AnnotationMbdDimensionCutType string
+
+const (
+	// AnnotationMbdDimensionCutTypeFlat: Flat cut
+	AnnotationMbdDimensionCutTypeFlat AnnotationMbdDimensionCutType = "flat"
+	// AnnotationMbdDimensionCutTypeFillet: Fillet cut
+	AnnotationMbdDimensionCutTypeFillet AnnotationMbdDimensionCutType = "fillet"
+)
+
 // AnnotationMbdLeaderPosition: AnnotationMbdLeaderPosition: Parameters for defining a specific MBD Leader Position within an Entity
 type AnnotationMbdLeaderPosition any
 
@@ -535,6 +691,12 @@ type AnnotationMbdLeaderPositionCentroid struct {
 	Centroid map[string]any `json:"centroid" yaml:"centroid" schema:"centroid,required"`
 }
 
+// AnnotationMbdLeaderPositionCutDepthFrom: Measures the dimension from the given "from" face position and the deepest cut (cut depth)
+type AnnotationMbdLeaderPositionCutDepthFrom struct {
+	// CutDepthFrom:
+	CutDepthFrom CutDepthFrom `json:"cut_depth_from" yaml:"cut_depth_from" schema:"cut_depth_from,required"`
+}
+
 // AnnotationMbdLeaderPositionNormalizedPos: Normalized position within the entity to position the annotation leader from
 type AnnotationMbdLeaderPositionNormalizedPos struct {
 	// NormalizedPos:
@@ -546,6 +708,16 @@ type AnnotationMbdLeaderPositionStepFrom struct {
 	// StepFrom:
 	StepFrom map[string]any `json:"step_from" yaml:"step_from" schema:"step_from,required"`
 }
+
+// AnnotationMbdToleranceDisplay: Parameters for defining how a symmetric or asymmetric tolerance value is displayed within an AnnotationMbdBasicDimension
+type AnnotationMbdToleranceDisplay string
+
+const (
+	// AnnotationMbdToleranceDisplayPlusMinus: Tolerance is displayed with plus/minus symbols (+/-/±)
+	AnnotationMbdToleranceDisplayPlusMinus AnnotationMbdToleranceDisplay = "plus_minus"
+	// AnnotationMbdToleranceDisplayLimits: Tolerance is displayed with a min/max limit range (two values)
+	AnnotationMbdToleranceDisplayLimits AnnotationMbdToleranceDisplay = "limits"
+)
 
 // AnnotationOptions: Options for annotations
 type AnnotationOptions struct {
@@ -627,12 +799,14 @@ type Announcement struct {
 	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
 	// ID: A UUID usually v4 or v7
 	ID UUID `json:"id" yaml:"id" schema:"id,required"`
-	// Tag:
+	// Tag: In ZDS, `zds_popup` identifies a dialog and `zds_hotspot` a tip next to a control. Other tags and untagged announcements are for banners.
 	Tag string `json:"tag" yaml:"tag" schema:"tag"`
 	// Title:
 	Title string `json:"title" yaml:"title" schema:"title,required"`
 	// UpdatedAt:
 	UpdatedAt Time `json:"updated_at" yaml:"updated_at" schema:"updated_at,required"`
+	// Video:
+	Video AnnouncementVideo `json:"video" yaml:"video" schema:"video"`
 }
 
 // AnnouncementResultsPage: A single page of results
@@ -642,6 +816,81 @@ type AnnouncementResultsPage struct {
 	// NextPage: token used to fetch the next page of results (if any)
 	NextPage string `json:"next_page" yaml:"next_page" schema:"next_page"`
 }
+
+// AnnouncementVideo: A video, a standalone image, or a video with a cover image.
+type AnnouncementVideo struct {
+	// CoverUrl: HTTPS image URL. Shown on its own without a video, or as the cover before playback.
+	CoverUrl URL `json:"cover_url" yaml:"cover_url" schema:"cover_url"`
+	// Url: Direct HTTPS URL of the video.
+	Url URL `json:"url" yaml:"url" schema:"url"`
+}
+
+// ArtifactUploadSpec: Metadata for one uploaded output. Names identify matching multipart filenames.
+type ArtifactUploadSpec struct {
+	// ContentType: MIME type of the submitted bytes.
+	ContentType string `json:"content_type" yaml:"content_type" schema:"content_type,required"`
+	// Kind: Extensible output family, such as snapshot, gltf, kcl_artifact_graph, or test_report.
+	Kind string `json:"kind" yaml:"kind" schema:"kind,required"`
+	// Metadata: Output-specific metadata, such as a camera view or schema version.
+	Metadata any `json:"metadata" yaml:"metadata" schema:"metadata"`
+	// Name: Logical output name, unique within this upload.
+	Name string `json:"name" yaml:"name" schema:"name,required"`
+}
+
+// AssemblyComponentPlacement: The placement of a part instance in the assembly's coordinate system. Apply the rotation to a point in the part instance's coordinate system, **then** add the translation. The result is the point in the assembly's coordinate system.
+// Used for starting poses and poses returned by the solver.
+type AssemblyComponentPlacement struct {
+	// Rotation: Unit quaternion with scalar coefficient `w` and vector coefficients `x`, `y`, and `z`. All four coefficients are `f64`.
+	Rotation AssemblyComponentPlacementRotation `json:"rotation" yaml:"rotation" schema:"rotation,required"`
+	// Translation: The part instance's origin in the assembly's coordinate system. Each coordinate is in millimeters on the wire.
+	Translation Point3D `json:"translation" yaml:"translation" schema:"translation,required"`
+}
+
+// AssemblyComponentPlacementRotation: Unit quaternion with scalar coefficient `w` and vector coefficients `x`, `y`, and `z`. All four coefficients are `f64`.
+type AssemblyComponentPlacementRotation struct {
+	// W:
+	W float64 `json:"w" yaml:"w" schema:"w,required"`
+	// X:
+	X float64 `json:"x" yaml:"x" schema:"x,required"`
+	// Y:
+	Y float64 `json:"y" yaml:"y" schema:"y,required"`
+	// Z:
+	Z float64 `json:"z" yaml:"z" schema:"z,required"`
+}
+
+// AssemblyDefinitionCreate: The response from the 'AssemblyDefinitionCreate'.
+type AssemblyDefinitionCreate struct {
+}
+
+// AssemblyPose: The placements of part instances within an assembly definition.
+type AssemblyPose struct {
+	// Placements: The placement of each specified part instance, keyed by its ID.
+	Placements map[string]AssemblyComponentPlacement `json:"placements" yaml:"placements" schema:"placements,required"`
+	// PoseID: The client-assigned ID of the pose within the assembly definition.
+	PoseID UUID `json:"pose_id" yaml:"pose_id" schema:"pose_id,required"`
+}
+
+// AssemblySolve: The response from `AssemblySolve`.
+type AssemblySolve struct {
+	// Pose: The resulting pose, stored under the request's `pose_id_result` in the assembly definition.
+	Pose AssemblyPose `json:"pose" yaml:"pose" schema:"pose,required"`
+	// PoseIdInitial: The ID of the starting pose supplied as `pose_id_initial` in the request.
+	PoseIdInitial UUID `json:"pose_id_initial" yaml:"pose_id_initial" schema:"pose_id_initial,required"`
+	// Status: The outcome selected by the engine.
+	Status AssemblySolveStatus `json:"status" yaml:"status" schema:"status,required"`
+}
+
+// AssemblySolveStatus: The outcome reported by the engine after attempting to solve an assembly.
+type AssemblySolveStatus string
+
+const (
+	// AssemblySolveStatusSatisfied: Every constraint error is within the allowed tolerance.
+	AssemblySolveStatusSatisfied AssemblySolveStatus = "satisfied"
+	// AssemblySolveStatusOverconstrained: The engine identified a set of constraints that cannot all be satisfied by any placement of the assembly's instances.
+	AssemblySolveStatusOverconstrained AssemblySolveStatus = "overconstrained"
+	// AssemblySolveStatusAttemptLimit: The solver stopped after reaching its configured limit on attempts to adjust placements. At least one constraint remains unmet at the returned pose. A satisfying pose may still exist.
+	AssemblySolveStatusAttemptLimit AssemblySolveStatus = "attempt_limit"
+)
 
 // AsyncAPICallOutput: AsyncAPICallOutput: The output from the async API call.
 type AsyncAPICallOutput any
@@ -894,7 +1143,7 @@ type AsyncAPICallOutputSrcFormat struct {
 	ModelVersion string `json:"model_version" yaml:"model_version" schema:"model_version,required"`
 	// OutputFormat: The output format of the model.
 	OutputFormat FileExportFormat `json:"output_format" yaml:"output_format" schema:"output_format,required"`
-	// Outputs: The output of the model in the given file format the user requested, base64 encoded. The key of the map is the path of the output file.
+	// Outputs: In JSON, each output file in the requested format is encoded using URL-safe Base64 without padding. The key of the map is the path of the output file.
 	Outputs map[string]Base64 `json:"outputs" yaml:"outputs" schema:"outputs"`
 	// Prompt: The prompt.
 	Prompt string `json:"prompt" yaml:"prompt" schema:"prompt,required"`
@@ -992,6 +1241,24 @@ type AsyncAPICallOutputStartedAt struct {
 	UserID UUID `json:"user_id" yaml:"user_id" schema:"user_id,required"`
 }
 
+// AttachmentByID is the type definition for a AttachmentByID.
+type AttachmentByID struct {
+	// AttachmentID: Logical UUID from the request.
+	AttachmentID UUID `json:"attachment_id" yaml:"attachment_id" schema:"attachment_id,required"`
+	// File: Fetched attachment.
+	File MlCopilotFile `json:"file" yaml:"file" schema:"file,required"`
+	// Role: Authoritative role of the persisted message.
+	Role MlMessageRole `json:"role" yaml:"role" schema:"role,required"`
+}
+
+// AttachmentByIdError is the type definition for a AttachmentByIdError.
+type AttachmentByIdError struct {
+	// AttachmentID: Logical UUID from the request.
+	AttachmentID UUID `json:"attachment_id" yaml:"attachment_id" schema:"attachment_id,required"`
+	// Detail: Client-readable error detail.
+	Detail string `json:"detail" yaml:"detail" schema:"detail,required"`
+}
+
 // AttachmentRef: Coordinates for fetching a persisted attachment on demand.
 type AttachmentRef struct {
 	// ContentHash: Stable digest of the attachment bytes, formatted as `sha256:<lowercase hex>`.
@@ -1050,6 +1317,34 @@ type AuthCallback struct {
 	State string `json:"state" yaml:"state" schema:"state"`
 	// User: For Apple only, a JSON string containing the data requested in the scope property. The returned data is in the following format: `{ "name": { "firstName": string, "lastName": string }, "email": string }`
 	User string `json:"user" yaml:"user" schema:"user"`
+}
+
+// AutoRepurchase: Consent, limits and progress for the current standard billing period.
+type AutoRepurchase struct {
+	// ApprovedQuoteID: Original paid quote establishing the authorized terms.
+	ApprovedQuoteID UUID `json:"approved_quote_id" yaml:"approved_quote_id" schema:"approved_quote_id,required"`
+	// AuthorizationID: ID used when disabling this authorization.
+	AuthorizationID UUID `json:"authorization_id" yaml:"authorization_id" schema:"authorization_id,required"`
+	// BundleID: The exact offer authorized.
+	BundleID UUID `json:"bundle_id" yaml:"bundle_id" schema:"bundle_id,required"`
+	// CreditCents: General credits in each purchase, in USD cents.
+	CreditCents int `json:"credit_cents" yaml:"credit_cents" schema:"credit_cents,required"`
+	// MaximumTotalCents: Maximum charge including tax, in USD cents.
+	MaximumTotalCents int `json:"maximum_total_cents" yaml:"maximum_total_cents" schema:"maximum_total_cents,required"`
+	// PauseReason: A paused authorization will never retry. Revoke it and opt in again to resume.
+	PauseReason string `json:"pause_reason" yaml:"pause_reason" schema:"pause_reason"`
+	// PaymentMethodID: The only card that can be charged automatically.
+	PaymentMethodID string `json:"payment_method_id" yaml:"payment_method_id" schema:"payment_method_id,required"`
+	// PeriodEndsAt: When the current billing period ends.
+	PeriodEndsAt Time `json:"period_ends_at" yaml:"period_ends_at" schema:"period_ends_at,required"`
+	// PeriodLimitCents: Limit across all automatic authorizations for this period, in USD cents.
+	PeriodLimitCents int `json:"period_limit_cents" yaml:"period_limit_cents" schema:"period_limit_cents,required"`
+	// PeriodSpentCents: Confirmed and pending automatic payments for this period, in USD cents.
+	PeriodSpentCents int `json:"period_spent_cents" yaml:"period_spent_cents" schema:"period_spent_cents,required"`
+	// RequestedAt: A pending depletion check, if any.
+	RequestedAt Time `json:"requested_at" yaml:"requested_at" schema:"requested_at"`
+	// TermsVersion: Version of the terms the customer accepted.
+	TermsVersion int `json:"terms_version" yaml:"terms_version" schema:"terms_version,required"`
 }
 
 // Axi: Co-ordinate axis specifier.
@@ -1210,6 +1505,120 @@ type BoundingBox struct {
 	Center Point3D `json:"center" yaml:"center" schema:"center,required"`
 	// Dimensions: Dimensions of the box along each axis.
 	Dimensions Point3D `json:"dimensions" yaml:"dimensions" schema:"dimensions,required"`
+}
+
+// BundleApproval: Customer approval of a single checkout, including resuming authentication.
+type BundleApproval struct {
+	// AcceptPrepaidBilling: Accept switching off personal pay-as-you-go after payment. This never enables automatic charges.
+	AcceptPrepaidBilling bool `json:"accept_prepaid_billing" yaml:"accept_prepaid_billing" schema:"accept_prepaid_billing,required"`
+	// AuthorizedAmountCents: Exact tax-inclusive amount displayed at checkout, in USD cents.
+	AuthorizedAmountCents int `json:"authorized_amount_cents" yaml:"authorized_amount_cents" schema:"authorized_amount_cents,required"`
+	// ExpectedPaymentMethodID: Exact saved card displayed at checkout.
+	ExpectedPaymentMethodID string `json:"expected_payment_method_id" yaml:"expected_payment_method_id" schema:"expected_payment_method_id,required"`
+	// QuoteID: Original quote ID. Repeating a request for this ID cannot buy twice.
+	QuoteID UUID `json:"quote_id" yaml:"quote_id" schema:"quote_id,required"`
+}
+
+// BundleCheckout: The response to an authenticated payment submission.
+type BundleCheckout struct {
+	// ClientSecret: Only present for the account owner's active bank challenge.
+	ClientSecret string `json:"client_secret" yaml:"client_secret" schema:"client_secret"`
+	// Purchase: Current attempt or existing paid receipt.
+	Purchase BundlePurchase `json:"purchase" yaml:"purchase" schema:"purchase,required"`
+}
+
+// BundleOffer: A currently available personal bundle. All amounts are USD cents.
+type BundleOffer struct {
+	// AllowRepurchase: Whether the customer may separately authorize repurchase.
+	AllowRepurchase bool `json:"allow_repurchase" yaml:"allow_repurchase" schema:"allow_repurchase,required"`
+	// BundleID: Select this offer to calculate tax and get a quote.
+	BundleID UUID `json:"bundle_id" yaml:"bundle_id" schema:"bundle_id,required"`
+	// CreditCents: General Zoo credits added on successful collection.
+	CreditCents int `json:"credit_cents" yaml:"credit_cents" schema:"credit_cents,required"`
+	// PriceCents: Price before tax.
+	PriceCents int `json:"price_cents" yaml:"price_cents" schema:"price_cents,required"`
+}
+
+// BundleOverview: The customer's current bundle billing state.
+type BundleOverview struct {
+	// AutoRepurchase: The customer's active or paused consent. Absent by default.
+	AutoRepurchase AutoRepurchase `json:"auto_repurchase" yaml:"auto_repurchase" schema:"auto_repurchase"`
+	// Offers: Offers currently available to this customer.
+	Offers []BundleOffer `json:"offers" yaml:"offers" schema:"offers,required"`
+	// Prepaid: A successful bundle purchase disables pay-as-you-go usage for this account.
+	Prepaid bool `json:"prepaid" yaml:"prepaid" schema:"prepaid,required"`
+	// Purchases: The most recent 20 purchases, including attempts needing customer action.
+	Purchases []BundlePurchase `json:"purchases" yaml:"purchases" schema:"purchases,required"`
+	// RepurchaseTermsVersion: Version of the repurchase terms to display and explicitly accept.
+	RepurchaseTermsVersion int `json:"repurchase_terms_version" yaml:"repurchase_terms_version" schema:"repurchase_terms_version,required"`
+}
+
+// BundlePurchase: A purchase or attempt for this account, with no authentication secrets.
+type BundlePurchase struct {
+	// Automatic: Whether this attempt was initiated by a repurchase authorization.
+	Automatic bool `json:"automatic" yaml:"automatic" schema:"automatic,required"`
+	// BundleID: Catalog offer purchased.
+	BundleID UUID `json:"bundle_id" yaml:"bundle_id" schema:"bundle_id,required"`
+	// CreatedAt: When the payment was requested.
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// CreditCents: Credit value in USD cents.
+	CreditCents int `json:"credit_cents" yaml:"credit_cents" schema:"credit_cents,required"`
+	// ExpiresAt: Deadline to resolve any required customer action.
+	ExpiresAt Time `json:"expires_at" yaml:"expires_at" schema:"expires_at,required"`
+	// Failure: Reason for a cancellation or payment review. A reversal_needs_review result requires support.
+	Failure string `json:"failure" yaml:"failure" schema:"failure"`
+	// PaymentMethodID: The card selected for this attempt.
+	PaymentMethodID string `json:"payment_method_id" yaml:"payment_method_id" schema:"payment_method_id,required"`
+	// QuoteID: Stable ID of the quote, payment and Zoo invoice.
+	QuoteID UUID `json:"quote_id" yaml:"quote_id" schema:"quote_id,required"`
+	// ReceiptUrl: Stripe receipt for a confirmed payment, if available.
+	ReceiptUrl string `json:"receipt_url" yaml:"receipt_url" schema:"receipt_url"`
+	// Status: Current payment and fulfillment state.
+	Status BundlePurchaseStatus `json:"status" yaml:"status" schema:"status,required"`
+	// TaxCents: Tax in USD cents.
+	TaxCents int `json:"tax_cents" yaml:"tax_cents" schema:"tax_cents,required"`
+	// TotalCents: Card amount, including tax, in USD cents.
+	TotalCents int `json:"total_cents" yaml:"total_cents" schema:"total_cents,required"`
+}
+
+// BundlePurchaseStatus: The current outcome of one bundle purchase.
+type BundlePurchaseStatus string
+
+const (
+	// BundlePurchaseStatusProcessing: The payment is pending or under review. Check failure before retrying.
+	BundlePurchaseStatusProcessing BundlePurchaseStatus = "processing"
+	// BundlePurchaseStatusRequiresAction: Resubmit the same approval on session. Complete any returned card challenge, then resubmit.
+	BundlePurchaseStatusRequiresAction BundlePurchaseStatus = "requires_action"
+	// BundlePurchaseStatusPaid: Credits were granted. Check failure for a subsequent reversal under review.
+	BundlePurchaseStatusPaid BundlePurchaseStatus = "paid"
+	// BundlePurchaseStatusCanceled: No credits were granted. A new purchase requires a new quote.
+	BundlePurchaseStatusCanceled BundlePurchaseStatus = "canceled"
+)
+
+// BundleQuote: Review these terms before authorizing a purchase. A quote does not charge a card.
+type BundleQuote struct {
+	// CardBrand: Brand shown for the selected card.
+	CardBrand string `json:"card_brand" yaml:"card_brand" schema:"card_brand,required"`
+	// CardLast4: Last four digits shown for the selected card.
+	CardLast4 string `json:"card_last4" yaml:"card_last4" schema:"card_last4,required"`
+	// ExpiresAt: Deadline to approve the quoted price.
+	ExpiresAt Time `json:"expires_at" yaml:"expires_at" schema:"expires_at,required"`
+	// Offer: The selected offer.
+	Offer BundleOffer `json:"offer" yaml:"offer" schema:"offer,required"`
+	// PaymentMethodID: Default payment method that will be charged.
+	PaymentMethodID string `json:"payment_method_id" yaml:"payment_method_id" schema:"payment_method_id,required"`
+	// QuoteID: One immutable purchase identity. Reuse this ID on retries.
+	QuoteID UUID `json:"quote_id" yaml:"quote_id" schema:"quote_id,required"`
+	// TaxCents: Tax in USD cents.
+	TaxCents int `json:"tax_cents" yaml:"tax_cents" schema:"tax_cents,required"`
+	// TotalCents: Exact amount to collect from the card in USD cents.
+	TotalCents int `json:"total_cents" yaml:"total_cents" schema:"total_cents,required"`
+}
+
+// BundleQuoteRequest: Request a tax-inclusive price for one offer.
+type BundleQuoteRequest struct {
+	// BundleID: The catalog offer selected by the customer.
+	BundleID UUID `json:"bundle_id" yaml:"bundle_id" schema:"bundle_id,required"`
 }
 
 // CadDesignWorkflow: Strict design-workflow enum for onboarding/CRM form submissions.
@@ -1539,9 +1948,6 @@ type ClosestEdge struct {
 }
 
 // CodeLanguage: The language code is written in.
-// <details><summary>JSON schema</summary>
-//
-// ```json { "description": "The language code is written in.", "oneOf": [ { "description": "The `go` programming language.", "type": "string", "enum": [ "go" ] }, { "description": "The `python` programming language.", "type": "string", "enum": [ "python" ] }, { "description": "The `node` programming language.", "type": "string", "enum": [ "node" ] } ] } ``` </details>
 type CodeLanguage string
 
 const (
@@ -1554,9 +1960,6 @@ const (
 )
 
 // CodeOption: `CodeOption`
-// <details><summary>JSON schema</summary>
-//
-// ```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details>
 type CodeOption string
 
 const (
@@ -1569,9 +1972,6 @@ const (
 )
 
 // CodeOutput: Output of the code being executed.
-// <details><summary>JSON schema</summary>
-//
-// ```json { "description": "Output of the code being executed.", "type": "object", "properties": { "output_files": { "description": "The contents of the files requested if they were passed.", "type": "array", "items": { "$ref": "#/components/schemas/OutputFile" } }, "stderr": { "description": "The stderr of the code.", "default": "", "type": "string" }, "stdout": { "description": "The stdout of the code.", "default": "", "type": "string" } } } ``` </details>
 type CodeOutput struct {
 	// OutputFiles: The contents of the files requested if they were passed.
 	OutputFiles []OutputFile `json:"output_files" yaml:"output_files" schema:"output_files"`
@@ -1633,11 +2033,11 @@ type ComponentTransform struct {
 	Translate TransformByForPoint3D `json:"translate" yaml:"translate" schema:"translate"`
 }
 
-// CompressionType: Compression requested for a binary command response. Small or incompressible responses may remain uncompressed.
+// CompressionType: Compression requested by a command. Small or incompressible payloads may remain uncompressed.
 type CompressionType string
 
 const (
-	// CompressionTypeZstd: Zstandard framing, detected by magic bytes `28 b5 2f fd`, around the complete MessagePack response.
+	// CompressionTypeZstd: Zstandard framing, detected by magic bytes `28 b5 2f fd`.
 	CompressionTypeZstd CompressionType = "zstd"
 )
 
@@ -1663,6 +2063,8 @@ type Conversation struct {
 
 // ConversationID is the type definition for a ConversationID.
 type ConversationID struct {
+	// CloudProjectSave: Present when this worker supports saving an explicitly selected cloud revision.
+	CloudProjectSave bool `json:"cloud_project_save" yaml:"cloud_project_save" schema:"cloud_project_save"`
 	// ConversationID: The unique identifier for the conversation.
 	ConversationID string `json:"conversation_id" yaml:"conversation_id" schema:"conversation_id,required"`
 }
@@ -1737,6 +2139,12 @@ type CreateAddressRequest struct {
 	Postal AddressDetails `json:"postal" yaml:"postal" schema:"postal,required"`
 }
 
+// CreateArtifactsRequest: Publish one or more outputs atomically. Provenance is assigned by the server.
+type CreateArtifactsRequest struct {
+	// Artifacts: Exact set of multipart file parts expected in this request.
+	Artifacts []ArtifactUploadSpec `json:"artifacts" yaml:"artifacts" schema:"artifacts,required"`
+}
+
 // CreateCustomModel: Body for creating a custom ML model.
 type CreateCustomModel struct {
 	// DatasetIds: Org dataset IDs that should be linked to the model. Must contain at least one dataset owned by the org.
@@ -1779,6 +2187,8 @@ type CreatePlanarSurface struct {
 
 // CreateProjectLibraryRequest: Request to create a cloud project library.
 type CreateProjectLibraryRequest struct {
+	// Description: Optional description in Markdown.
+	Description string `json:"description" yaml:"description" schema:"description"`
 	// Name: Display name for the library.
 	Name string `json:"name" yaml:"name" schema:"name,required"`
 	// Scope: Whether the library belongs to the user or their active organization.
@@ -1910,6 +2320,21 @@ type CurveGetType struct {
 	CurveType CurveType `json:"curve_type" yaml:"curve_type" schema:"curve_type,required"`
 }
 
+// CurveLocation: CurveLocation: Defines a unique location on curve geometry.
+type CurveLocation any
+
+// CurveLocationCircularCenter: The center of a circular edge. Works with circles or circular arcs.
+type CurveLocationCircularCenter struct {
+	// CircularCenter:
+	CircularCenter map[string]any `json:"circular_center" yaml:"circular_center" schema:"circular_center,required"`
+}
+
+// CurveLocationParam: Location on the parametric representation of the curve.
+type CurveLocationParam struct {
+	// Param:
+	Param Param `json:"param" yaml:"param" schema:"param,required"`
+}
+
 // CurveSetConstraint: The response from the `CurveSetConstraint` endpoint.
 type CurveSetConstraint struct {
 }
@@ -2031,6 +2456,12 @@ type CustomerBalance struct {
 	TotalDue float64 `json:"total_due" yaml:"total_due" schema:"total_due"`
 	// UpdatedAt: The date and time the balance was last updated.
 	UpdatedAt Time `json:"updated_at" yaml:"updated_at" schema:"updated_at,required"`
+}
+
+// CutDepthFrom is the type definition for a CutDepthFrom.
+type CutDepthFrom struct {
+	// CutType: The geometry of the cut face, which determines how the depth is measured.
+	CutType AnnotationMbdDimensionCutType `json:"cut_type" yaml:"cut_type" schema:"cut_type,required"`
 }
 
 // CutStrategy: What strategy (algorithm) should be used for cutting? Defaults to Automatic.
@@ -2223,6 +2654,12 @@ type Discount struct {
 	Coupon Coupon `json:"coupon" yaml:"coupon" schema:"coupon,required"`
 }
 
+// Distance is the type definition for a Distance.
+type Distance struct {
+	// Distance: The desired distance.
+	Distance float64 `json:"distance" yaml:"distance" schema:"distance,required"`
+}
+
 // DistanceType: DistanceType: The type of distance Distances can vary depending on the objects used as input.
 type DistanceType any
 
@@ -2269,6 +2706,12 @@ const (
 	// EdgeCutVersionV2: Adds support for rolling ball fillets. Fixes bugs from V1. Still experimental.
 	EdgeCutVersionV2 EdgeCutVersion = "v2"
 )
+
+// EdgeDirection is the type definition for a EdgeDirection.
+type EdgeDirection struct {
+	// WhichEdge: The edge that supplies the direction.
+	WhichEdge any `json:"which_edge" yaml:"which_edge" schema:"which_edge,required"`
+}
 
 // EdgeGetLength: The response from the `EdgeGetLength` command.
 type EdgeGetLength struct {
@@ -2679,6 +3122,8 @@ const (
 	ErrorCodeInvalidJson ErrorCode = "invalid_json"
 	// ErrorCodeInvalidBson: Client sent invalid BSON.
 	ErrorCodeInvalidBson ErrorCode = "invalid_bson"
+	// ErrorCodePreviewTooLarge: The encoded preview exceeds the requested size limit.
+	ErrorCodePreviewTooLarge ErrorCode = "preview_too_large"
 	// ErrorCodeWrongProtocol: Client sent a message which is not accepted over this protocol.
 	ErrorCodeWrongProtocol ErrorCode = "wrong_protocol"
 	// ErrorCodeConnectionProblem: Problem sending data between client and KittyCAD API.
@@ -3079,6 +3524,14 @@ type ExtrusionFaceInfo struct {
 	FaceID UUID `json:"face_id" yaml:"face_id" schema:"face_id"`
 }
 
+// Face is the type definition for a Face.
+type Face struct {
+	// FaceID: A specific face.
+	FaceID UUID `json:"face_id" yaml:"face_id" schema:"face_id,required"`
+	// Location: A specific location on the face.
+	Location any `json:"location" yaml:"location" schema:"location,required"`
+}
+
 // FaceEdgeInfo: Faces and edges id info (most used in identifying geometry in patterned and mirrored objects).
 type FaceEdgeInfo struct {
 	// Edges: The edges of each object.
@@ -3123,6 +3576,12 @@ type FaceIsPlanar struct {
 	ZAxis Point3D `json:"z_axis" yaml:"z_axis" schema:"z_axis"`
 }
 
+// FaceNormal is the type definition for a FaceNormal.
+type FaceNormal struct {
+	// EntityID: The face that supplies the normal.
+	EntityID UUID `json:"entity_id" yaml:"entity_id" schema:"entity_id,required"`
+}
+
 // FactoryCustomerCatalogOption: One customer-selectable Factory catalog entry.
 type FactoryCustomerCatalogOption struct {
 	// Name: Exact catalog name to submit in the corresponding intake field.
@@ -3145,18 +3604,22 @@ type FactoryCustomerJobDetail struct {
 	IsExpedited bool `json:"is_expedited" yaml:"is_expedited" schema:"is_expedited,required"`
 	// Job: The same summary returned by the customer job list.
 	Job FactoryCustomerJobSummary `json:"job" yaml:"job" schema:"job,required"`
+	// ProjectID: The Studio Project for a saved-Project submission.
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id"`
 	// Quote: The active published quote, excluding all internal costing and worksheet notes.
 	Quote FactoryCustomerQuote `json:"quote" yaml:"quote" schema:"quote"`
 	// ShippingInfo: Pinned delivery address, if it remains available to the job's owner.
 	ShippingInfo AddressContent `json:"shipping_info" yaml:"shipping_info" schema:"shipping_info"`
 }
 
-// FactoryCustomerJobFile: Minimized submitted-file metadata, without Project identifiers or storage locations.
+// FactoryCustomerJobFile: Minimized submitted-file metadata, without storage locations.
 type FactoryCustomerJobFile struct {
 	// DownloadUrl: Authenticated Factory download URL.
 	DownloadUrl string `json:"download_url" yaml:"download_url" schema:"download_url,required"`
 	// FileName: Submitted file's display name.
 	FileName string `json:"file_name" yaml:"file_name" schema:"file_name,required"`
+	// ProjectVersionID: Source snapshot for distinguishing files with the same path.
+	ProjectVersionID UUID `json:"project_version_id" yaml:"project_version_id" schema:"project_version_id"`
 }
 
 // FactoryCustomerJobSummary: Customer-visible summary of a manufacturing job.
@@ -3167,6 +3630,10 @@ type FactoryCustomerJobSummary struct {
 	CurrentVersionID UUID `json:"current_version_id" yaml:"current_version_id" schema:"current_version_id"`
 	// ID: Stable customer-facing job identifier.
 	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// PartCount: Set only when the current revision has explicit part specifications.
+	PartCount int `json:"part_count" yaml:"part_count" schema:"part_count"`
+	// ProjectID: The source Project of a Studio job.
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id"`
 	// Status: Current manufacturing workflow status.
 	Status string `json:"status" yaml:"status" schema:"status,required"`
 	// UpdatedAt: When the job was last updated.
@@ -3197,6 +3664,8 @@ type FactoryCustomerJobVersion struct {
 	PreviewUrl string `json:"preview_url" yaml:"preview_url" schema:"preview_url"`
 	// Specs: Customer-visible fields from the version's intake payload.
 	Specs any `json:"specs" yaml:"specs" schema:"specs,required"`
+	// SubmittedInputs: Model sources and part specifications for uploaded or saved Project parts.
+	SubmittedInputs SubmittedInputs `json:"submitted_inputs" yaml:"submitted_inputs" schema:"submitted_inputs"`
 }
 
 // FactoryCustomerJobVersionResultsPage: A single page of results
@@ -3227,12 +3696,97 @@ type FactoryCustomerQuote struct {
 	PricePerPartCents int `json:"price_per_part_cents" yaml:"price_per_part_cents" schema:"price_per_part_cents"`
 	// PublishedAt: Most recent explicit send, including resends of this same offer.
 	PublishedAt Time `json:"published_at" yaml:"published_at" schema:"published_at,required"`
+	// QuoteLines: Outcomes of the exact published worksheet, in submission order. Absent for legacy offers.
+	QuoteLines []FactoryCustomerQuoteLine `json:"quote_lines" yaml:"quote_lines" schema:"quote_lines"`
 	// ShippingCents: Customer shipping charge in USD cents: zero for standard shipping, or the expedited upgrade.
 	ShippingCents int `json:"shipping_cents" yaml:"shipping_cents" schema:"shipping_cents,required"`
 	// SubtotalCents: Part selling subtotal in USD cents, excluding shipping upgrades and tax.
 	SubtotalCents int `json:"subtotal_cents" yaml:"subtotal_cents" schema:"subtotal_cents,required"`
 	// TotalBeforeTaxCents:
 	TotalBeforeTaxCents int `json:"total_before_tax_cents" yaml:"total_before_tax_cents" schema:"total_before_tax_cents,required"`
+}
+
+// FactoryCustomerQuoteLine: FactoryCustomerQuoteLine: A published outcome for one requested part. This type contains no private costs or notes.
+type FactoryCustomerQuoteLine any
+
+// FactoryCustomerQuoteLinePath is the type definition for a FactoryCustomerQuoteLinePath.
+type FactoryCustomerQuoteLinePath struct {
+	// Path:
+	Path string `json:"path" yaml:"path" schema:"path,required"`
+	// PricePerPartCents: Rounded for display only; the exact subtotal is the price of the line.
+	PricePerPartCents int `json:"price_per_part_cents" yaml:"price_per_part_cents" schema:"price_per_part_cents,required"`
+	// Quantity:
+	Quantity int `json:"quantity" yaml:"quantity" schema:"quantity,required"`
+	// Status:
+	Status string `json:"status" yaml:"status" schema:"status,required"`
+	// SubtotalCents:
+	SubtotalCents int `json:"subtotal_cents" yaml:"subtotal_cents" schema:"subtotal_cents,required"`
+}
+
+// FactoryCustomerQuoteLinePricePerPartCents is the type definition for a FactoryCustomerQuoteLinePricePerPartCents.
+type FactoryCustomerQuoteLinePricePerPartCents struct {
+	// Path:
+	Path string `json:"path" yaml:"path" schema:"path,required"`
+	// Quantity:
+	Quantity int `json:"quantity" yaml:"quantity" schema:"quantity,required"`
+	// Reason:
+	Reason string `json:"reason" yaml:"reason" schema:"reason,required"`
+	// Status:
+	Status string `json:"status" yaml:"status" schema:"status,required"`
+}
+
+// FactoryInvoiceDocument: A settled Zoo invoice and its itemized purchase.
+type FactoryInvoiceDocument struct {
+	// Invoice: Invoice identity and totals.
+	Invoice FactoryInvoiceSummary `json:"invoice" yaml:"invoice" schema:"invoice,required"`
+	// Lines: Manufacturing and shipping charges in invoice order.
+	Lines []FactoryInvoiceLine `json:"lines" yaml:"lines" schema:"lines,required"`
+	// ReceiptUrl: Stripe receipt for the card charge, when available.
+	ReceiptUrl string `json:"receipt_url" yaml:"receipt_url" schema:"receipt_url"`
+}
+
+// FactoryInvoiceLine: An item on a paid Factory invoice.
+type FactoryInvoiceLine struct {
+	// AmountCents: Charge before credits and tax, in cents.
+	AmountCents int `json:"amount_cents" yaml:"amount_cents" schema:"amount_cents,required"`
+	// Description: Customer-visible line description.
+	Description string `json:"description" yaml:"description" schema:"description,required"`
+	// Path: Submitted model path for an itemized manufacturing charge.
+	Path string `json:"path" yaml:"path" schema:"path"`
+	// Quantity: Quantity purchased on an itemized manufacturing charge.
+	Quantity int `json:"quantity" yaml:"quantity" schema:"quantity"`
+}
+
+// FactoryInvoiceSummary: A paid Factory invoice issued by Zoo. Amounts are in USD cents.
+type FactoryInvoiceSummary struct {
+	// CreditsAppliedCents: Zoo credits applied to this purchase.
+	CreditsAppliedCents int `json:"credits_applied_cents" yaml:"credits_applied_cents" schema:"credits_applied_cents,required"`
+	// Currency: Currency of the invoice.
+	Currency string `json:"currency" yaml:"currency" schema:"currency,required"`
+	// ID: Zoo billing invoice ID.
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// IssuedAt: When Zoo issued the paid invoice.
+	IssuedAt Time `json:"issued_at" yaml:"issued_at" schema:"issued_at,required"`
+	// JobID: Manufacturing job covered by this invoice.
+	JobID UUID `json:"job_id" yaml:"job_id" schema:"job_id,required"`
+	// Number: Invoice number assigned at settlement.
+	Number string `json:"number" yaml:"number" schema:"number,required"`
+	// QuoteID: Purchased offer.
+	QuoteID UUID `json:"quote_id" yaml:"quote_id" schema:"quote_id,required"`
+	// SubtotalCents: Manufacturing and shipping before credits and tax.
+	SubtotalCents int `json:"subtotal_cents" yaml:"subtotal_cents" schema:"subtotal_cents,required"`
+	// TaxCents: Tax assessed by Stripe Tax.
+	TaxCents int `json:"tax_cents" yaml:"tax_cents" schema:"tax_cents,required"`
+	// TotalCents: Amount paid after credits and tax.
+	TotalCents int `json:"total_cents" yaml:"total_cents" schema:"total_cents,required"`
+}
+
+// FactoryInvoiceSummaryResultsPage: A single page of results
+type FactoryInvoiceSummaryResultsPage struct {
+	// Items: list of items on this page of results
+	Items []FactoryInvoiceSummary `json:"items" yaml:"items" schema:"items,required"`
+	// NextPage: token used to fetch the next page of results (if any)
+	NextPage string `json:"next_page" yaml:"next_page" schema:"next_page"`
 }
 
 // FactoryJobResponse: Response returned when a Factory job is created. Only customer-facing ids are exposed: the job id (the customer's reference) and its current version id. The internal Help Desk thread id is deliberately NOT returned (internal-only per the ERD).
@@ -3245,6 +3799,20 @@ type FactoryJobResponse struct {
 	Status string `json:"status" yaml:"status" schema:"status,required"`
 }
 
+// FactoryPaymentAuthorization: Authorize only the reviewed price on the reviewed card.
+type FactoryPaymentAuthorization struct {
+	// AuthorizedAmountCents: Exact final USD amount shown on the payment button.
+	AuthorizedAmountCents int `json:"authorized_amount_cents" yaml:"authorized_amount_cents" schema:"authorized_amount_cents,required"`
+	// ExpectedPaymentMethodID: Exact default card shown to the buyer. Omitted if no card is charged.
+	ExpectedPaymentMethodID string `json:"expected_payment_method_id" yaml:"expected_payment_method_id" schema:"expected_payment_method_id"`
+	// PaymentAttemptID: Reuse this identity for every retry and any card authentication.
+	PaymentAttemptID UUID `json:"payment_attempt_id" yaml:"payment_attempt_id" schema:"payment_attempt_id,required"`
+	// TaxCalculationID: Frozen tax calculation displayed in the quote. Omitted for a fully funded order.
+	TaxCalculationID string `json:"tax_calculation_id" yaml:"tax_calculation_id" schema:"tax_calculation_id"`
+	// UseCredits: Apply the selected Zoo wallet credits.
+	UseCredits bool `json:"use_credits" yaml:"use_credits" schema:"use_credits,required"`
+}
+
 // FactoryQuoteAcceptance: A paid invoice and the manufacturing job it releases for production.
 type FactoryQuoteAcceptance struct {
 	// Invoice: The ordinary paid billing invoice, including its hosted page and PDF links.
@@ -3255,6 +3823,14 @@ type FactoryQuoteAcceptance struct {
 
 // FactoryQuoteDetail: A published customer offer and its current checkout amounts.
 type FactoryQuoteDetail struct {
+	// DefaultPaymentMethod: The owning account's actual default card, when one is available.
+	DefaultPaymentMethod PaymentMethod `json:"default_payment_method" yaml:"default_payment_method" schema:"default_payment_method"`
+	// LegacyInvoice: Existing Stripe invoice for a purchase that predates native Factory checkout.
+	LegacyInvoice Invoice `json:"legacy_invoice" yaml:"legacy_invoice" schema:"legacy_invoice"`
+	// PaymentAttempt: Terms of a purchase already started, including from another browser.
+	PaymentAttempt FactoryPaymentAuthorization `json:"payment_attempt" yaml:"payment_attempt" schema:"payment_attempt"`
+	// PaymentStatus: Last recorded state of the native purchase, independent of fulfillment.
+	PaymentStatus PurchaseStatus `json:"payment_status" yaml:"payment_status" schema:"payment_status"`
 	// Pricing: Shipping, tax, credits, and cash due for the selected payment attempt.
 	Pricing FactoryQuotePreview `json:"pricing" yaml:"pricing" schema:"pricing,required"`
 	// Quote: The customer-visible offer, excluding internal costs and worksheet notes.
@@ -3279,6 +3855,8 @@ type FactoryQuotePreview struct {
 	ShippingCents int `json:"shipping_cents" yaml:"shipping_cents" schema:"shipping_cents,required"`
 	// SubtotalCents: Manufacturing price before shipping and tax.
 	SubtotalCents int `json:"subtotal_cents" yaml:"subtotal_cents" schema:"subtotal_cents,required"`
+	// TaxCalculationID: Stripe Tax calculation for this exact checkout. Fully funded purchases have none.
+	TaxCalculationID string `json:"tax_calculation_id" yaml:"tax_calculation_id" schema:"tax_calculation_id"`
 	// TaxCents: Tax calculated by Stripe.
 	TaxCents int `json:"tax_cents" yaml:"tax_cents" schema:"tax_cents,required"`
 	// TotalCents: Manufacturing, shipping, and tax combined.
@@ -3319,12 +3897,6 @@ const (
 	FeatureDisallowSelfSignup Feature = "disallow_self_signup"
 	// FeatureEmailWithSES: Email sending is handled by AWS SES.
 	FeatureEmailWithSES Feature = "email_with_s_e_s"
-	// FeatureExecutionJobs: Grants access to the internal execution jobs API.
-	FeatureExecutionJobs Feature = "execution_jobs"
-	// FeatureHostedMcp: Enables the authenticated hosted MCP proxy.
-	FeatureHostedMcp Feature = "hosted_mcp"
-	// FeatureOrgDatasetCloudProjects: Store org dataset conversions in organization-shared cloud project libraries.
-	FeatureOrgDatasetCloudProjects Feature = "org_dataset_cloud_projects"
 	// FeatureOrgDatasetReferenceFiles: Ingest documents and images in org datasets using cloud projects.
 	FeatureOrgDatasetReferenceFiles Feature = "org_dataset_reference_files"
 	// FeatureRedirectToGovcloud: Immediately redirect to our Govcloud environment (zoogov.dev).
@@ -3347,6 +3919,8 @@ const (
 	FeatureDfmReview Feature = "dfm_review"
 	// FeatureDrawings: Enables drawing features across Zoo applications.
 	FeatureDrawings Feature = "drawings"
+	// FeatureIfcModelTree: Enables the IFC Model Tree plugin in Zoo Design Studio.
+	FeatureIfcModelTree Feature = "ifc_model_tree"
 	// FeatureSceneBrowser: Enables the Scene browser and model tree UI in Zoo Design Studio.
 	FeatureSceneBrowser Feature = "scene_browser"
 	// FeatureZdsProjectShellRefactor: Enables the refactored project shell in Zoo Design Studio.
@@ -3367,8 +3941,6 @@ const (
 	FeatureZookeeperClientCommands Feature = "zookeeper_client_commands"
 	// FeatureZookeeperPydanticAi: Enables the Pydantic AI runtime for supported Zookeeper turns.
 	FeatureZookeeperPydanticAi Feature = "zookeeper_pydantic_ai"
-	// FeatureZookeeperKclMigration: Enables sponsored, time-limited KCL project migration.
-	FeatureZookeeperKclMigration Feature = "zookeeper_kcl_migration"
 	// FeatureUnsafeAllowAPIKeyAuth: Allow creating a session via an existing API key
 	FeatureUnsafeAllowAPIKeyAuth Feature = "unsafe_allow_api_key_auth"
 	// FeatureUnsafeAllowLocalhostShortlinks: Allow shortlinks to have a domain of localhost.
@@ -3517,6 +4089,8 @@ const (
 	//
 	// It is human readable, single file, and you can view the diff easily in a git commit.
 	FileExportFormatGltf FileExportFormat = "gltf"
+	// FileExportFormatIges: The IGES file format. <https://en.wikipedia.org/wiki/IGES>
+	FileExportFormatIges FileExportFormat = "iges"
 	// FileExportFormatObj: The OBJ file format. <https://en.wikipedia.org/wiki/Wavefront_.obj_file> It may or may not have an an attached material (mtl // mtllib) within the file, but we interact with it as if it does not.
 	FileExportFormatObj FileExportFormat = "obj"
 	// FileExportFormatPly: The PLY file format. <https://en.wikipedia.org/wiki/PLY_(file_format)>
@@ -3543,6 +4117,8 @@ const (
 	FileImportFormatFbx FileImportFormat = "fbx"
 	// FileImportFormatGltf: glTF 2.0.
 	FileImportFormatGltf FileImportFormat = "gltf"
+	// FileImportFormatIges: The IGES file format. <https://en.wikipedia.org/wiki/IGES>
+	FileImportFormatIges FileImportFormat = "iges"
 	// FileImportFormatInventor: Autodesk Inventor part format.
 	FileImportFormatInventor FileImportFormat = "inventor"
 	// FileImportFormatNx: Siemens NX part format.
@@ -3797,6 +4373,12 @@ type HighlightSetEntity struct {
 	Sequence int `json:"sequence" yaml:"sequence" schema:"sequence"`
 }
 
+// ID is the type definition for a ID.
+type ID struct {
+	// EdgeID: The unique ID of this edge.
+	EdgeID UUID `json:"edge_id" yaml:"edge_id" schema:"edge_id,required"`
+}
+
 // IceServer: Representation of an ICE server used for STUN/TURN Used to initiate WebRTC connections based on <https://developer.mozilla.org/en-US/docs/Web/API/RTCIceServer>
 type IceServer struct {
 	// Credential: Credentials for a given TURN server.
@@ -3836,6 +4418,16 @@ type IdpMetadataSourceUrl struct {
 	// Url: The URL of the identity provider metadata descriptor.
 	Url URL `json:"url" yaml:"url" schema:"url,required"`
 }
+
+// IgesImportTargetRepresentation: After importing, how should this model's data be represented?
+type IgesImportTargetRepresentation string
+
+const (
+	// IgesImportTargetRepresentationMesh: Mesh of 2D geometry
+	IgesImportTargetRepresentationMesh IgesImportTargetRepresentation = "mesh"
+	// IgesImportTargetRepresentationBrep: Boundary representation
+	IgesImportTargetRepresentationBrep IgesImportTargetRepresentation = "brep"
+)
 
 // ImageFormat: Enum containing the variety of image formats snapshots may be exported to.
 type ImageFormat string
@@ -3890,8 +4482,26 @@ type InputFormat3Dacis struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// InputFormat3Dcatia: Autodesk Inventor part format.
+// InputFormat3Dcatia: Initial Graphics Exchange Specification (IGES) format.
 type InputFormat3Dcatia struct {
+	// Coords: Coordinate system of input data.
+	//
+	// Defaults to the [KittyCAD coordinate system].
+	//
+	// [KittyCAD coordinate system]: ../coord/constant.KITTYCAD.html
+	Coords System `json:"coords" yaml:"coords" schema:"coords"`
+	// SplitClosedFaces: Splits all closed faces into two open faces.
+	//
+	// Defaults to `false` but is implicitly `true` when importing into the engine.
+	SplitClosedFaces bool `json:"split_closed_faces" yaml:"split_closed_faces" schema:"split_closed_faces"`
+	// TargetRepresentation: What representation should be used for this file after it's imported?
+	TargetRepresentation IgesImportTargetRepresentation `json:"target_representation" yaml:"target_representation" schema:"target_representation"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// InputFormat3Dcoords: SolidWorks part (SLDPRT) format.
+type InputFormat3Dcoords struct {
 	// Coords: Co-ordinate system of input data.
 	Coords System `json:"coords" yaml:"coords" schema:"coords"`
 	// SplitClosedFaces: Splits all closed faces into two open faces.
@@ -3902,8 +4512,74 @@ type InputFormat3Dcatia struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// InputFormat3Dcoords: ISO 10303-21 (STEP) format.
-type InputFormat3Dcoords struct {
+// InputFormat3Dcreo: Wavefront OBJ format.
+type InputFormat3Dcreo struct {
+	// Coords: Co-ordinate system of input data.
+	//
+	// Defaults to the [KittyCAD co-ordinate system].
+	//
+	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
+	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+	// Units: The units of the input data.
+	//
+	// This is very important for correct scaling and when calculating physics properties like mass, etc.
+	//
+	// Defaults to millimeters.
+	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
+}
+
+// InputFormat3Dfbx: Parasolid part format.
+type InputFormat3Dfbx struct {
+	// Coords: Co-ordinate system of input data.
+	Coords System `json:"coords" yaml:"coords" schema:"coords"`
+	// SplitClosedFaces: Splits all closed faces into two open faces.
+	//
+	// Defaults to `false` but is implicitly `true` when importing into the engine.
+	SplitClosedFaces bool `json:"split_closed_faces" yaml:"split_closed_faces" schema:"split_closed_faces"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// InputFormat3Dgltf: The PLY Polygon File Format.
+type InputFormat3Dgltf struct {
+	// Coords: Co-ordinate system of input data.
+	//
+	// Defaults to the [KittyCAD co-ordinate system].
+	//
+	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
+	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+	// Units: The units of the input data.
+	//
+	// This is very important for correct scaling and when calculating physics properties like mass, etc.
+	//
+	// Defaults to millimeters.
+	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
+}
+
+// InputFormat3Diges: Rhino (3dm) file format
+type InputFormat3Diges struct {
+	// Coords: Co-ordinate system of input data.
+	//
+	// Defaults to the [KittyCAD co-ordinate system].
+	//
+	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
+	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+	// Units: The units of the input data.
+	//
+	// This is very important for correct scaling and when calculating physics properties like mass, etc.
+	//
+	// Defaults to millimeters.
+	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
+}
+
+// InputFormat3DsplitClosedFaces: ISO 10303-21 (STEP) format.
+type InputFormat3DsplitClosedFaces struct {
 	// Coords: Co-ordinate system of input data.
 	//
 	// Defaults to the [KittyCAD co-ordinate system].
@@ -3920,68 +4596,8 @@ type InputFormat3Dcoords struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// InputFormat3Dcreo: Parasolid part format.
-type InputFormat3Dcreo struct {
-	// Coords: Co-ordinate system of input data.
-	Coords System `json:"coords" yaml:"coords" schema:"coords"`
-	// SplitClosedFaces: Splits all closed faces into two open faces.
-	//
-	// Defaults to `false` but is implicitly `true` when importing into the engine.
-	SplitClosedFaces bool `json:"split_closed_faces" yaml:"split_closed_faces" schema:"split_closed_faces"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-}
-
-// InputFormat3Dfbx: The PLY Polygon File Format.
-type InputFormat3Dfbx struct {
-	// Coords: Co-ordinate system of input data.
-	//
-	// Defaults to the [KittyCAD co-ordinate system].
-	//
-	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
-	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-	// Units: The units of the input data.
-	//
-	// This is very important for correct scaling and when calculating physics properties like mass, etc.
-	//
-	// Defaults to millimeters.
-	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
-}
-
-// InputFormat3Dgltf: SolidWorks part (SLDPRT) format.
-type InputFormat3Dgltf struct {
-	// Coords: Co-ordinate system of input data.
-	Coords System `json:"coords" yaml:"coords" schema:"coords"`
-	// SplitClosedFaces: Splits all closed faces into two open faces.
-	//
-	// Defaults to `false` but is implicitly `true` when importing into the engine.
-	SplitClosedFaces bool `json:"split_closed_faces" yaml:"split_closed_faces" schema:"split_closed_faces"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-}
-
-// InputFormat3Dinventor: Rhino (3dm) file format
-type InputFormat3Dinventor struct {
-	// Coords: Co-ordinate system of input data.
-	//
-	// Defaults to the [KittyCAD co-ordinate system].
-	//
-	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
-	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-	// Units: The units of the input data.
-	//
-	// This is very important for correct scaling and when calculating physics properties like mass, etc.
-	//
-	// Defaults to millimeters.
-	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
-}
-
-// InputFormat3DsplitClosedFaces: *ST**ereo**L**ithography format.
-type InputFormat3DsplitClosedFaces struct {
+// InputFormat3DtargetRepresentation: *ST**ereo**L**ithography format.
+type InputFormat3DtargetRepresentation struct {
 	// Coords: Co-ordinate system of input data.
 	//
 	// Defaults to the [KittyCAD co-ordinate system].
@@ -4466,6 +5082,79 @@ type Mass struct {
 	OutputUnit UnitMas `json:"output_unit" yaml:"output_unit" schema:"output_unit,required"`
 }
 
+// Mate: A constraint between two anchors in an assembly definition.
+type Mate struct {
+	// MateType: How to constrain the two anchors.
+	MateType any `json:"mate_type" yaml:"mate_type" schema:"mate_type,required"`
+	// Targets: Which two anchors are being constrained.
+	Targets []MateTarget `json:"targets" yaml:"targets" schema:"targets,required"`
+}
+
+// MateTarget: A reference to an anchor associated with a part instance.
+type MateTarget struct {
+	// AnchorID: The anchor frame ID.
+	AnchorID UUID `json:"anchor_id" yaml:"anchor_id" schema:"anchor_id,required"`
+	// PartInstanceID: The associated part instance ID.
+	PartInstanceID UUID `json:"part_instance_id" yaml:"part_instance_id" schema:"part_instance_id,required"`
+}
+
+// MateType: MateType: How to constrain bodies in an assembly.
+type MateType any
+
+// MateTypeCylindrical: Constrain the bodies to a single axis, while allowing them to rotate about and slide along that axis.
+type MateTypeCylindrical struct {
+	// Cylindrical:
+	Cylindrical map[string]any `json:"cylindrical" yaml:"cylindrical" schema:"cylindrical,required"`
+}
+
+// MateTypeDistance: The two anchors must be this Euclidean distance apart.
+type MateTypeDistance struct {
+	// Distance:
+	Distance Distance `json:"distance" yaml:"distance" schema:"distance,required"`
+}
+
+// MateTypePlanar: The normals of these planes must be parallel. The planes can still slide in X and Y directions, or rotate around their normal. 3 degrees of freedom.
+type MateTypePlanar struct {
+	// Planar:
+	Planar map[string]any `json:"planar" yaml:"planar" schema:"planar,required"`
+}
+
+// MateTypePointOnPlane: One chosen point on the second body stays in a plane attached to the first. That point can slide within the plane, and the body can rotate freely around that point. 5 degrees of freedom.
+type MateTypePointOnPlane struct {
+	// PointOnPlane:
+	PointOnPlane map[string]any `json:"point_on_plane" yaml:"point_on_plane" schema:"point_on_plane,required"`
+}
+
+// MateTypePrismatic: Slider
+type MateTypePrismatic struct {
+	// Prismatic:
+	Prismatic map[string]any `json:"prismatic" yaml:"prismatic" schema:"prismatic,required"`
+}
+
+// MateTypeRevolute: Hinge
+type MateTypeRevolute struct {
+	// Revolute:
+	Revolute map[string]any `json:"revolute" yaml:"revolute" schema:"revolute,required"`
+}
+
+// MateTypeSpherical: Ball
+type MateTypeSpherical struct {
+	// Spherical:
+	Spherical map[string]any `json:"spherical" yaml:"spherical" schema:"spherical,required"`
+}
+
+// MateTypeUniversal: Hooke
+type MateTypeUniversal struct {
+	// Universal:
+	Universal map[string]any `json:"universal" yaml:"universal" schema:"universal,required"`
+}
+
+// MateTypeWeld: Fixed, fastened
+type MateTypeWeld struct {
+	// Weld:
+	Weld map[string]any `json:"weld" yaml:"weld" schema:"weld,required"`
+}
+
 // MbdSymbol: MBD symbol type
 type MbdSymbol string
 
@@ -4712,6 +5401,22 @@ const (
 // MlCopilotClientMessage: MlCopilotClientMessage: The types of messages that can be sent by the client to the server.
 type MlCopilotClientMessage any
 
+// MlCopilotCloudProject: A saved cloud revision selected by the editor for this user turn.
+type MlCopilotCloudProject struct {
+	// ExpectedRevision: Projects API content revision acknowledged by the editor.
+	ExpectedRevision string `json:"expected_revision" yaml:"expected_revision" schema:"expected_revision,required"`
+	// ProjectID: Namespaced cloud project identifier (`cloud:<UUID>`).
+	ProjectID string `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+}
+
+// MlCopilotCloudSaveReceipt: Metadata acknowledged by the Projects API after a conditional save.
+type MlCopilotCloudSaveReceipt struct {
+	// ID: Cloud project UUID.
+	ID string `json:"id" yaml:"id" schema:"id,required"`
+	// Revision: Newly saved Projects API content revision.
+	Revision string `json:"revision" yaml:"revision" schema:"revision,required"`
+}
+
 // MlCopilotFile: A file that can be transferred between the client and server.
 type MlCopilotFile struct {
 	// AttachmentRef: Reference for fetching this attachment on demand.
@@ -4756,6 +5461,14 @@ type MlCopilotMessageClientCommandResponse struct {
 	Result any `json:"result" yaml:"result" schema:"result"`
 	// Status: Current execution state.
 	Status MlCopilotClientCommandStatus `json:"status" yaml:"status" schema:"status,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// MlCopilotMessageFetchAttachmentByID: Fetch one persisted attachment by its logical UUID in the active conversation.
+type MlCopilotMessageFetchAttachmentByID struct {
+	// AttachmentID: Stable logical attachment UUID.
+	AttachmentID UUID `json:"attachment_id" yaml:"attachment_id" schema:"attachment_id,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -4857,6 +5570,8 @@ type MlCopilotMessageUser struct {
 	ActiveFile string `json:"active_file" yaml:"active_file" schema:"active_file"`
 	// AdditionalFiles: The user can send additional files like images or PDFs to provide more context.
 	AdditionalFiles []MlCopilotFile `json:"additional_files" yaml:"additional_files" schema:"additional_files"`
+	// CloudProject: Opt in to a worker save against this cloud revision. Requires empty current_files.
+	CloudProject MlCopilotCloudProject `json:"cloud_project" yaml:"cloud_project" schema:"cloud_project"`
 	// Content: The content of the user's message.
 	Content string `json:"content" yaml:"content" schema:"content,required"`
 	// CorrelationID: Stable identifier used to correlate this user request across services.
@@ -4968,6 +5683,18 @@ type MlCopilotServerMessageAccessDenied struct {
 type MlCopilotServerMessageActivity struct {
 	// Activity:
 	Activity any `json:"activity" yaml:"activity" schema:"activity,required"`
+}
+
+// MlCopilotServerMessageAttachmentByID: An attachment returned in response to FetchAttachmentById.
+type MlCopilotServerMessageAttachmentByID struct {
+	// AttachmentByID:
+	AttachmentByID AttachmentByID `json:"attachment_by_id" yaml:"attachment_by_id" schema:"attachment_by_id,required"`
+}
+
+// MlCopilotServerMessageAttachmentByIdError: A failure specific to a UUID fetch, independent of generation.
+type MlCopilotServerMessageAttachmentByIdError struct {
+	// AttachmentByIdError:
+	AttachmentByIdError AttachmentByIdError `json:"attachment_by_id_error" yaml:"attachment_by_id_error" schema:"attachment_by_id_error,required"`
 }
 
 // MlCopilotServerMessageAttachments: Persisted attachments fetched over the websocket on demand.
@@ -5294,8 +6021,22 @@ type MlToolResultOutputs struct {
 	ZookeeperEditPatch ZookeeperEditPatch `json:"zookeeper_edit_patch" yaml:"zookeeper_edit_patch" schema:"zookeeper_edit_patch"`
 }
 
-// MlToolResultProjectName: Mechanical knowledge base response.
+// MlToolResultProjectName: One completed, revision-conditional cloud project save.
 type MlToolResultProjectName struct {
+	// CallID: Stable identity for deduplicating this save notification.
+	CallID string `json:"call_id" yaml:"call_id" schema:"call_id,required"`
+	// Ok: Whether the save succeeded.
+	Ok bool `json:"ok" yaml:"ok" schema:"ok,required"`
+	// Output: Project and revision acknowledged by the storage service.
+	Output MlCopilotCloudSaveReceipt `json:"output" yaml:"output" schema:"output,required"`
+	// ProjectID: Namespaced identifier of the saved cloud project.
+	ProjectID string `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// MlToolResultStatusCode: Mechanical knowledge base response.
+type MlToolResultStatusCode struct {
 	// Response: The response from the mechanical knowledge base.
 	Response string `json:"response" yaml:"response" schema:"response,required"`
 	// Type:
@@ -5863,6 +6604,22 @@ type ModelingCmdEntityIds struct {
 	VolumeOutputUnit UnitVolume `json:"volume_output_unit" yaml:"volume_output_unit" schema:"volume_output_unit,required"`
 }
 
+// ModelingCmdEntityLinearPattern: Create an assembly definition with its children, constraints, and starting poses. The definition's ID is the ID of this command.
+type ModelingCmdEntityLinearPattern struct {
+	// Anchors: Anchors associated with part instances in this definition.
+	Anchors []MateTarget `json:"anchors" yaml:"anchors" schema:"anchors,required"`
+	// GroundedInstanceID: ID of the part instance to hold fixed during solving.
+	GroundedInstanceID UUID `json:"grounded_instance_id" yaml:"grounded_instance_id" schema:"grounded_instance_id,required"`
+	// Mates: Constraints between pairs of anchors in this definition.
+	Mates []Mate `json:"mates" yaml:"mates" schema:"mates,required"`
+	// PartInstances: Part instances to create as immediate children of the definition.
+	PartInstances []PartInstanceCreateParams `json:"part_instances" yaml:"part_instances" schema:"part_instances,required"`
+	// Poses: Starting poses for this definition. At least one pose is required.
+	Poses []AssemblyPose `json:"poses" yaml:"poses" schema:"poses,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
 // ModelingCmdEntityLinearPatternTransform: Gets debug information about a sketch
 type ModelingCmdEntityLinearPatternTransform struct {
 	// PathID: Which path to query
@@ -5932,7 +6689,7 @@ type ModelingCmdExtrudeMethod struct {
 // ModelingCmdExtrudeToReference: Export the scene to a file.
 // The response is a MsgPack-encoded message in a WebSocket binary frame.
 type ModelingCmdExtrudeToReference struct {
-	// Compression: Optional compression for the binary response. Defaults to uncompressed.
+	// Compression: Optional compression of the complete binary MessagePack response. Defaults to uncompressed.
 	Compression CompressionType `json:"compression" yaml:"compression" schema:"compression"`
 	// EntityIds: IDs of the entities to be exported. If this is empty, then all entities are exported.
 	EntityIds []UUID `json:"entity_ids" yaml:"entity_ids" schema:"entity_ids,required"`
@@ -6144,10 +6901,10 @@ type ModelingCmdModelingCmdEdgeID struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdModelingCmdEntityID: Tell the engine you're beginning execution, and will be sending many API calls shortly. The engine will render your geometry in reduced detail, to make execution faster. Call EndExecution to restore high quality once you're done sending commands.
+// ModelingCmdModelingCmdEntityID: Create an anchor. Its ID is the ID of this command.
 type ModelingCmdModelingCmdEntityID struct {
-	// EnableRender: Should rendering occur, or not? If enabled, rendering will be low resolution until you call EndExecution.
-	EnableRender bool `json:"enable_render" yaml:"enable_render" schema:"enable_render,required"`
+	// Params: How to create the anchor.
+	Params AnchorCreateParams `json:"params" yaml:"params" schema:"params,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -6369,6 +7126,18 @@ type ModelingCmdMovePathPen struct {
 	Tolerance float64 `json:"tolerance" yaml:"tolerance" schema:"tolerance,required"`
 	// TotalRotationAngle: Total rotation of the section
 	TotalRotationAngle Angle `json:"total_rotation_angle" yaml:"total_rotation_angle" schema:"total_rotation_angle,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// ModelingCmdNumRepetitions: Solve an assembly definition from a stored starting pose. Store the resulting pose under the client-assigned ID and return the pose with the solve status.
+type ModelingCmdNumRepetitions struct {
+	// AssemblyDefinitionID: The assembly definition to solve.
+	AssemblyDefinitionID UUID `json:"assembly_definition_id" yaml:"assembly_definition_id" schema:"assembly_definition_id,required"`
+	// PoseIdInitial: The starting pose in that definition.
+	PoseIdInitial UUID `json:"pose_id_initial" yaml:"pose_id_initial" schema:"pose_id_initial,required"`
+	// PoseIdResult: The client-assigned ID for the resulting pose in that definition.
+	PoseIdResult UUID `json:"pose_id_result" yaml:"pose_id_result" schema:"pose_id_result,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -6669,6 +7438,14 @@ type ModelingCmdSolid3DshellFace struct {
 	Hidden bool `json:"hidden" yaml:"hidden" schema:"hidden,required"`
 	// ObjectID: Which object to change
 	ObjectID UUID `json:"object_id" yaml:"object_id" schema:"object_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// ModelingCmdSpacing: Define a part. Its ID is the ID of this command.
+type ModelingCmdSpacing struct {
+	// BodyID: Geometric body that will be used for the part. Currently this removes the body from the 3D scene and moves it into the part definition.
+	BodyID UUID `json:"body_id" yaml:"body_id" schema:"body_id,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -7070,7 +7847,7 @@ type Oauth2AuthorizationRequestResponse struct {
 	// RequestID: The pending authorization request ID.
 	RequestID UUID `json:"request_id" yaml:"request_id" schema:"request_id,required"`
 	// Scopes: The scopes requested by the app.
-	Scopes []Oauth2Scope `json:"scopes" yaml:"scopes" schema:"scopes,required"`
+	Scopes []string `json:"scopes" yaml:"scopes" schema:"scopes,required"`
 }
 
 // Oauth2AuthorizationResponseType: The OAuth 2.0 authorization response type.
@@ -7111,18 +7888,6 @@ const (
 	Oauth2GrantTypeUrnietfparamsoauthgrantTypedeviceCode Oauth2GrantType = "urn:ietf:params:oauth:grant-type:device_code"
 )
 
-// Oauth2Scope: Supported OAuth 2.0 scopes.
-type Oauth2Scope string
-
-const (
-	// Oauth2ScopeUserread: Grants read access to the authenticated user's profile.
-	Oauth2ScopeUserread Oauth2Scope = "user:read"
-	// Oauth2ScopeModeling: Grants access to modeling APIs.
-	Oauth2ScopeModeling Oauth2Scope = "modeling"
-	// Oauth2ScopeAdminwrite: Grants write access to admin APIs.
-	Oauth2ScopeAdminwrite Oauth2Scope = "admin:write"
-)
-
 // Oauth2TokenGrantType: The OAuth 2.0 token endpoint grant types supported by the general token endpoint.
 type Oauth2TokenGrantType string
 
@@ -7135,8 +7900,8 @@ const (
 
 // Oauth2TokenRequestForm: Form body for `/oauth2/token`.
 type Oauth2TokenRequestForm struct {
-	// ClientID: The OAuth app client ID.
-	ClientID UUID `json:"client_id" yaml:"client_id" schema:"client_id,required"`
+	// ClientID: A registered client UUID or its approved HTTPS client metadata URL.
+	ClientID string `json:"client_id" yaml:"client_id" schema:"client_id,required"`
 	// Code: The authorization code, for `authorization_code`.
 	Code string `json:"code" yaml:"code" schema:"code"`
 	// CodeVerifier: The PKCE verifier, for `authorization_code`.
@@ -7147,6 +7912,8 @@ type Oauth2TokenRequestForm struct {
 	RedirectUri URL `json:"redirect_uri" yaml:"redirect_uri" schema:"redirect_uri"`
 	// RefreshToken: The refresh token, for `refresh_token`.
 	RefreshToken string `json:"refresh_token" yaml:"refresh_token" schema:"refresh_token"`
+	// Resource: The canonical URL of the target resource (RFC 8707).
+	Resource string `json:"resource" yaml:"resource" schema:"resource"`
 }
 
 // ObjectBringToFront: The response from the `ObjectBringToFront` endpoint.
@@ -7594,8 +8361,16 @@ type OkModelingCmdResponseObjectVisible struct {
 
 // OkModelingCmdResponseOkModelingCmdResponseData is the type definition for a OkModelingCmdResponseOkModelingCmdResponseData.
 type OkModelingCmdResponseOkModelingCmdResponseData struct {
-	// Data: The response from the 'SketchGetInfo'.
-	Data SketchGetInfo `json:"data" yaml:"data" schema:"data,required"`
+	// Data: The response from the 'PartDefinitionCreate'.
+	Data PartDefinitionCreate `json:"data" yaml:"data" schema:"data,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// OkModelingCmdResponseOrientToFace is the type definition for a OkModelingCmdResponseOrientToFace.
+type OkModelingCmdResponseOrientToFace struct {
+	// Data: The response from the 'AssemblyDefinitionCreate'.
+	Data AssemblyDefinitionCreate `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -7900,6 +8675,14 @@ type OkModelingCmdResponseTwistExtrude struct {
 type OkModelingCmdResponseUpdateAnnotation struct {
 	// Data: The response from the `HandleMouseDragEnd` endpoint.
 	Data HandleMouseDragEnd `json:"data" yaml:"data" schema:"data,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// OkModelingCmdResponseZoomToFit is the type definition for a OkModelingCmdResponseZoomToFit.
+type OkModelingCmdResponseZoomToFit struct {
+	// Data: The response from `AssemblySolve`.
+	Data AssemblySolve `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -8383,9 +9166,6 @@ type OriginTypeOrigin struct {
 }
 
 // OutputFile: Output file contents.
-// <details><summary>JSON schema</summary>
-//
-// ```json { "description": "Output file contents.", "type": "object", "properties": { "contents": { "description": "The contents of the file. This is base64 encoded so we can ensure it is UTF-8 for JSON.", "type": "string" }, "name": { "description": "The name of the file.", "default": "", "type": "string" } } } ``` </details>
 type OutputFile struct {
 	// Contents: The contents of the file. This is base64 encoded so we can ensure it is UTF-8 for JSON.
 	Contents string `json:"contents" yaml:"contents" schema:"contents"`
@@ -8416,8 +9196,48 @@ type OutputFormat3Dcreated struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// OutputFormat3Dextras: ISO 10303-21 (STEP) format.
+// OutputFormat3Dextras: The PLY Polygon File Format.
 type OutputFormat3Dextras struct {
+	// Coords: Co-ordinate system of output data.
+	//
+	// Defaults to the [KittyCAD co-ordinate system].
+	//
+	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
+	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
+	// Selection: Export selection.
+	Selection any `json:"selection" yaml:"selection" schema:"selection,required"`
+	// Storage: The storage for the output PLY file.
+	Storage PlyStorage `json:"storage" yaml:"storage" schema:"storage,required"`
+	// Tessellation: Settings used when generating a mesh from CAD surfaces.
+	Tessellation TessellationOptions `json:"tessellation" yaml:"tessellation" schema:"tessellation"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+	// Units: Export length unit.
+	//
+	// Defaults to millimeters.
+	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
+}
+
+// OutputFormat3Dfbx: Wavefront OBJ format.
+type OutputFormat3Dfbx struct {
+	// Coords: Co-ordinate system of output data.
+	//
+	// Defaults to the [KittyCAD co-ordinate system].
+	//
+	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
+	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
+	// Tessellation: Settings used when generating a mesh from CAD surfaces.
+	Tessellation TessellationOptions `json:"tessellation" yaml:"tessellation" schema:"tessellation"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+	// Units: Export length unit.
+	//
+	// Defaults to millimeters.
+	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
+}
+
+// OutputFormat3DincludeUuids: ISO 10303-21 (STEP) format.
+type OutputFormat3DincludeUuids struct {
 	// Coords: Co-ordinate system of output data.
 	//
 	// Defaults to the [KittyCAD co-ordinate system].
@@ -8440,30 +9260,8 @@ type OutputFormat3Dextras struct {
 	Views map[string]NamedView `json:"views" yaml:"views" schema:"views"`
 }
 
-// OutputFormat3Dfbx: The PLY Polygon File Format.
-type OutputFormat3Dfbx struct {
-	// Coords: Co-ordinate system of output data.
-	//
-	// Defaults to the [KittyCAD co-ordinate system].
-	//
-	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
-	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
-	// Selection: Export selection.
-	Selection any `json:"selection" yaml:"selection" schema:"selection,required"`
-	// Storage: The storage for the output PLY file.
-	Storage PlyStorage `json:"storage" yaml:"storage" schema:"storage,required"`
-	// Tessellation: Settings used when generating a mesh from CAD surfaces.
-	Tessellation TessellationOptions `json:"tessellation" yaml:"tessellation" schema:"tessellation"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-	// Units: Export length unit.
-	//
-	// Defaults to millimeters.
-	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
-}
-
-// OutputFormat3DincludeUuids: *ST**ereo**L**ithography format.
-type OutputFormat3DincludeUuids struct {
+// OutputFormat3Dpresentation: *ST**ereo**L**ithography format.
+type OutputFormat3Dpresentation struct {
 	// Coords: Co-ordinate system of output data.
 	//
 	// Defaults to the [KittyCAD co-ordinate system].
@@ -8484,58 +9282,56 @@ type OutputFormat3DincludeUuids struct {
 	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
 }
 
-// OutputFormat3Dpresentation: Rhino (3dm) file format
-type OutputFormat3Dpresentation struct {
-	// Coords: Co-ordinate system of output data.
-	//
-	// Defaults to the [KittyCAD co-ordinate system].
-	//
-	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
-	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-	// Units: Export length unit.
-	//
-	// Defaults to millimeters.
-	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
-}
-
-// OutputFormat3Dstorage: glTF 2.0. We refer to this as glTF since that is how our customers refer to it, although by default it will be in binary format and thus technically (glb). If you prefer ASCII output, you can set that option for the export.
+// OutputFormat3Dstorage: Rhino (3dm) file format
 type OutputFormat3Dstorage struct {
-	// Extras: Additional data to include in the exported glTF. Defaults to an empty set.
-	Extras []GltfExportExtra `json:"extras" yaml:"extras" schema:"extras"`
-	// IncludeUuids: Include geometry UUIDs. Setting this to true is equivalent to adding `geometry_uuids` to `extras`.
-	//
-	// Deprecated: IncludeUuids is deprecated.
-	IncludeUuids bool `json:"include_uuids" yaml:"include_uuids" schema:"include_uuids"`
-	// Presentation: Specifies how the JSON will be presented.
-	Presentation GltfPresentation `json:"presentation" yaml:"presentation" schema:"presentation"`
-	// Storage: Specifies which kind of glTF 2.0 will be exported.
-	Storage GltfStorage `json:"storage" yaml:"storage" schema:"storage"`
-	// Tessellation: Tessellation to use when this export needs to generate a display mesh.
-	Tessellation TessellationOptions `json:"tessellation" yaml:"tessellation" schema:"tessellation"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-	// Views: Named views in the scene.
-	Views map[string]NamedView `json:"views" yaml:"views" schema:"views"`
-}
-
-// OutputFormat3Dtessellation: Wavefront OBJ format.
-type OutputFormat3Dtessellation struct {
 	// Coords: Co-ordinate system of output data.
 	//
 	// Defaults to the [KittyCAD co-ordinate system].
 	//
 	// [KittyCAD co-ordinate system]: ../coord/constant.KITTYCAD.html
 	Coords System `json:"coords" yaml:"coords" schema:"coords,required"`
-	// Tessellation: Settings used when generating a mesh from CAD surfaces.
-	Tessellation TessellationOptions `json:"tessellation" yaml:"tessellation" schema:"tessellation"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 	// Units: Export length unit.
 	//
 	// Defaults to millimeters.
 	Units UnitLength `json:"units" yaml:"units" schema:"units,required"`
+}
+
+// OutputFormat3Dtessellation: Initial Graphics Exchange Specification (IGES) format.
+type OutputFormat3Dtessellation struct {
+	// Coords: Coordinate system of output data.
+	//
+	// Defaults to the [KittyCAD coordinate system].
+	//
+	// [KittyCAD coordinate system]: ../coord/constant.KITTYCAD.html
+	Coords System `json:"coords" yaml:"coords" schema:"coords"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+	// Units: Export length unit.
+	//
+	// Defaults to meters.
+	Units UnitLength `json:"units" yaml:"units" schema:"units"`
+}
+
+// Param is the type definition for a Param.
+type Param struct {
+	// U: First parametric value
+	U float64 `json:"u" yaml:"u" schema:"u,required"`
+	// V: Second parametric value
+	V float64 `json:"v" yaml:"v" schema:"v,required"`
+}
+
+// PartDefinitionCreate: The response from the 'PartDefinitionCreate'.
+type PartDefinitionCreate struct {
+}
+
+// PartInstanceCreateParams: A part instance to create as an immediate child of an assembly definition.
+type PartInstanceCreateParams struct {
+	// PartDefinitionID: The part definition to use for the new part instance.
+	PartDefinitionID UUID `json:"part_definition_id" yaml:"part_definition_id" schema:"part_definition_id,required"`
+	// PartInstanceID: The client-assigned ID of the new part instance.
+	PartInstanceID UUID `json:"part_instance_id" yaml:"part_instance_id" schema:"part_instance_id,required"`
 }
 
 // PathCommand: The path component command type (within a Path)
@@ -8993,6 +9789,44 @@ const (
 	ProjectArchiveFormatZip ProjectArchiveFormat = "zip"
 )
 
+// ProjectArtifact: One immutable, version-owned output. Storage coordinates stay internal.
+type ProjectArtifact struct {
+	// ByteSize: Size of the stored contents in bytes.
+	ByteSize int `json:"byte_size" yaml:"byte_size" schema:"byte_size,required"`
+	// ContentType: MIME type of the stored bytes.
+	ContentType string `json:"content_type" yaml:"content_type" schema:"content_type,required"`
+	// CreatedAt: Time the artifact was published.
+	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// CreatedBy: Authenticated uploader, when known.
+	CreatedBy UUID `json:"created_by" yaml:"created_by" schema:"created_by"`
+	// ID: Server-assigned immutable identifier.
+	ID UUID `json:"id" yaml:"id" schema:"id,required"`
+	// Kind: Extensible output kind, such as snapshot, gltf, or test_report.
+	Kind string `json:"kind" yaml:"kind" schema:"kind,required"`
+	// Metadata: Metadata object supplied by the uploader or generator.
+	Metadata any `json:"metadata" yaml:"metadata" schema:"metadata,required"`
+	// Name: Logical output filename.
+	Name string `json:"name" yaml:"name" schema:"name,required"`
+	// Producer: Server-assigned provenance: user_upload, kcl_execution, or legacy_preview.
+	Producer string `json:"producer" yaml:"producer" schema:"producer,required"`
+	// ProducerVersion: Generator implementation version, when known.
+	ProducerVersion string `json:"producer_version" yaml:"producer_version" schema:"producer_version"`
+	// ProjectID: Project that owns these outputs.
+	ProjectID UUID `json:"project_id" yaml:"project_id" schema:"project_id,required"`
+	// Sha256: Lowercase hexadecimal SHA-256 checksum of the contents.
+	Sha256 string `json:"sha256" yaml:"sha256" schema:"sha256,required"`
+	// VersionID: Exact saved source version used for these outputs.
+	VersionID UUID `json:"version_id" yaml:"version_id" schema:"version_id,required"`
+}
+
+// ProjectArtifactResultsPage: A single page of results
+type ProjectArtifactResultsPage struct {
+	// Items: list of items on this page of results
+	Items []ProjectArtifact `json:"items" yaml:"items" schema:"items,required"`
+	// NextPage: token used to fetch the next page of results (if any)
+	NextPage string `json:"next_page" yaml:"next_page" schema:"next_page"`
+}
+
 // ProjectCategoryResponse: Active category metadata available for project submission flows.
 type ProjectCategoryResponse struct {
 	// Description: Optional helper text shown to users choosing a category.
@@ -9033,6 +9867,16 @@ type ProjectEntityToPlane struct {
 	ProjectedPoints []Point3D `json:"projected_points" yaml:"projected_points" schema:"projected_points,required"`
 }
 
+// ProjectFileChange: A file added, replaced, or removed in a saved project snapshot.
+type ProjectFileChange struct {
+	// FileID: File ID in the saved version. Null means the path was removed.
+	FileID UUID `json:"file_id" yaml:"file_id" schema:"file_id"`
+	// RelativePath: Relative file path in the project.
+	RelativePath string `json:"relative_path" yaml:"relative_path" schema:"relative_path,required"`
+	// Sha256: Hex-encoded SHA-256 of the new contents, when known.
+	Sha256 string `json:"sha256" yaml:"sha256" schema:"sha256"`
+}
+
 // ProjectFileResponse: Owner-visible metadata for one stored project file.
 type ProjectFileResponse struct {
 	// ByteSize: File size in bytes.
@@ -9057,17 +9901,19 @@ type ProjectFileResponse struct {
 
 // ProjectLibraryResponse: A cloud project library visible to the caller.
 type ProjectLibraryResponse struct {
-	// CanManage: Whether the caller may rename or delete this library.
+	// CanManage: Whether the caller may update or delete this library.
 	CanManage bool `json:"can_manage" yaml:"can_manage" schema:"can_manage,required"`
 	// CreatedAt: When the library was created.
 	CreatedAt Time `json:"created_at" yaml:"created_at" schema:"created_at,required"`
+	// Description: Description in Markdown, if set.
+	Description string `json:"description" yaml:"description" schema:"description"`
 	// ID: Unique library identifier.
 	ID UUID `json:"id" yaml:"id" schema:"id,required"`
 	// Name: Display name, preserving the owner's capitalization.
 	Name string `json:"name" yaml:"name" schema:"name,required"`
 	// OrgID: Organization owner; null for a personal library.
 	OrgID UUID `json:"org_id" yaml:"org_id" schema:"org_id"`
-	// Revision: Opaque revision token required when renaming or deleting the library.
+	// Revision: Opaque revision token required when updating or deleting the library.
 	Revision string `json:"revision" yaml:"revision" schema:"revision,required"`
 	// Source: Application that created the library. Cannot be changed after creation.
 	Source KclProjectLibrarySource `json:"source" yaml:"source" schema:"source,required"`
@@ -9147,6 +9993,8 @@ type ProjectResponse struct {
 	PublicationStatus KclProjectPublicationStatus `json:"publication_status" yaml:"publication_status" schema:"publication_status,required"`
 	// Revision: Current content version's revision. Use as expected_revision for content saves. Library moves do not change this value.
 	Revision string `json:"revision" yaml:"revision" schema:"revision,required"`
+	// Scene: Saved scene, present only when requested and a compatible pair is available.
+	Scene ProjectScene `json:"scene" yaml:"scene" schema:"scene"`
 	// Title: User-facing project title.
 	Title string `json:"title" yaml:"title" schema:"title,required"`
 	// UpdatedAt: When the current version was last updated, including preview updates. This is separate from the project row's update timestamp.
@@ -9159,6 +10007,22 @@ type ProjectRevisionUpdated struct {
 	Files map[string][]int `json:"files" yaml:"files" schema:"files,required"`
 	// ProjectRevision: Canonical revision represented by `files`.
 	ProjectRevision MlCopilotProjectRevision `json:"project_revision" yaml:"project_revision" schema:"project_revision,required"`
+}
+
+// ProjectScene: Immutable artifacts for displaying the saved entrypoint without a live modeling session.
+type ProjectScene struct {
+	// ArtifactGraphID: KCL artifact graph for the geometry in this model.
+	ArtifactGraphID UUID `json:"artifact_graph_id" yaml:"artifact_graph_id" schema:"artifact_graph_id,required"`
+	// Filenames: Project-relative module paths keyed by the graph's module IDs.
+	Filenames map[string]any `json:"filenames" yaml:"filenames" schema:"filenames,required"`
+	// GlbArtifactID: Binary glTF model with geometry UUIDs.
+	GlbArtifactID UUID `json:"glb_artifact_id" yaml:"glb_artifact_id" schema:"glb_artifact_id,required"`
+	// GraphSchemaVersion: Format version of the serialized KCL artifact graph.
+	GraphSchemaVersion int `json:"graph_schema_version" yaml:"graph_schema_version" schema:"graph_schema_version,required"`
+	// KclLibVersion: KCL library version that generated both artifacts.
+	KclLibVersion string `json:"kcl_lib_version" yaml:"kcl_lib_version" schema:"kcl_lib_version,required"`
+	// VersionID: Source version to use when downloading both artifacts.
+	VersionID UUID `json:"version_id" yaml:"version_id" schema:"version_id,required"`
 }
 
 // ProjectSemanticSearchMatch: One matching current project, rather than one match for every source file.
@@ -9295,6 +10159,8 @@ type ProjectVersionDetailResponse struct {
 	PreviewUrl string `json:"preview_url" yaml:"preview_url" schema:"preview_url"`
 	// ProjectTomlPath: Relative path to this version's project manifest.
 	ProjectTomlPath string `json:"project_toml_path" yaml:"project_toml_path" schema:"project_toml_path,required"`
+	// Scene: Saved scene, present only when requested and a compatible pair is available.
+	Scene ProjectScene `json:"scene" yaml:"scene" schema:"scene"`
 	// Title: Title saved with this version.
 	Title string `json:"title" yaml:"title" schema:"title,required"`
 }
@@ -9500,6 +10366,34 @@ type PublicProjectVoteResponse struct {
 	Liked bool `json:"liked" yaml:"liked" schema:"liked,required"`
 }
 
+// PurchaseOutcome: Payment state returned to the authorized purchaser.
+type PurchaseOutcome struct {
+	// ClientSecret: Authentication details for this card, present only while action is required.
+	ClientSecret string `json:"client_secret" yaml:"client_secret" schema:"client_secret"`
+	// CreditsCents: Total Zoo credits applied, in USD cents.
+	CreditsCents int `json:"credits_cents" yaml:"credits_cents" schema:"credits_cents,required"`
+	// PaymentAttemptID: Stable purchase identity shared with the Zoo invoice.
+	PaymentAttemptID UUID `json:"payment_attempt_id" yaml:"payment_attempt_id" schema:"payment_attempt_id,required"`
+	// Status: Current payment state.
+	Status PurchaseStatus `json:"status" yaml:"status" schema:"status,required"`
+}
+
+// PurchaseStatus: Current state of a Factory purchase.
+type PurchaseStatus string
+
+const (
+	// PurchaseStatusRequiresReview: Changed checkout terms require another explicit review.
+	PurchaseStatusRequiresReview PurchaseStatus = "requires_review"
+	// PurchaseStatusPaid: The invoice is paid. Collection does not move a fulfilled job back to production.
+	PurchaseStatusPaid PurchaseStatus = "paid"
+	// PurchaseStatusRequiresAction: The buyer must authenticate the selected card before server confirmation.
+	PurchaseStatusRequiresAction PurchaseStatus = "requires_action"
+	// PurchaseStatusProcessing: Settlement remains pending at the provider.
+	PurchaseStatusProcessing PurchaseStatus = "processing"
+	// PurchaseStatusDeclined: The payment was canceled and any reserved wallet credits were released.
+	PurchaseStatusDeclined PurchaseStatus = "declined"
+)
+
 // QueryEntityType: The response from the `QueryEntityType` command.
 type QueryEntityType struct {
 	// Reference: How to reference the provided entity using face ids.
@@ -9668,12 +10562,14 @@ const (
 type RemoveSceneObjects struct {
 }
 
-// RenameProjectLibraryRequest: Request to rename a cloud project library.
+// RenameProjectLibraryRequest: Request to update a cloud project library.
 type RenameProjectLibraryRequest struct {
+	// Description: Markdown description. Omit to keep the current value or send null to clear it.
+	Description string `json:"description" yaml:"description" schema:"description"`
 	// ExpectedRevision: Revision returned by the last library read.
 	ExpectedRevision string `json:"expected_revision" yaml:"expected_revision" schema:"expected_revision,required"`
-	// Name: New display name.
-	Name string `json:"name" yaml:"name" schema:"name,required"`
+	// Name: New display name. Omit to keep the current name.
+	Name string `json:"name" yaml:"name" schema:"name"`
 }
 
 // Replay is the type definition for a Replay.
@@ -9684,6 +10580,8 @@ type Replay struct {
 
 // ReplayPage is the type definition for a ReplayPage.
 type ReplayPage struct {
+	// AttachmentIds: Logical UUID strings mapped to positional references verified for this page. Present only for opted-in clients. Unlisted attachments still use positional fetch.
+	AttachmentIds map[string]AttachmentRef `json:"attachment_ids" yaml:"attachment_ids" schema:"attachment_ids"`
 	// ConversationID: Conversation whose history this page belongs to.
 	ConversationID UUID `json:"conversation_id" yaml:"conversation_id" schema:"conversation_id,required"`
 	// Messages: Canonical message bytes in chronological order, as in `Replay`.
@@ -9702,6 +10600,24 @@ type ReplayPageError struct {
 	Detail string `json:"detail" yaml:"detail" schema:"detail,required"`
 	// RequestID: Absent for connection-query errors; otherwise echoes the failed request.
 	RequestID string `json:"request_id" yaml:"request_id" schema:"request_id"`
+}
+
+// RepurchaseApproval: Explicit permission to buy the same bundle once per future depletion by metered usage. The saved card and maximum charge are taken from a completed manual purchase.
+type RepurchaseApproval struct {
+	// AcceptAutomaticCharges: Explicitly allow future automatic charges when usage consumes the last credit.
+	AcceptAutomaticCharges bool `json:"accept_automatic_charges" yaml:"accept_automatic_charges" schema:"accept_automatic_charges,required"`
+	// ApprovedQuoteID: A successful manual purchase on this personal account.
+	ApprovedQuoteID UUID `json:"approved_quote_id" yaml:"approved_quote_id" schema:"approved_quote_id,required"`
+	// AuthorizationID: A new random UUID per consent, reused on retries.
+	AuthorizationID UUID `json:"authorization_id" yaml:"authorization_id" schema:"authorization_id,required"`
+	// ExpectedPaymentMethodID: The default card approved for future charges.
+	ExpectedPaymentMethodID string `json:"expected_payment_method_id" yaml:"expected_payment_method_id" schema:"expected_payment_method_id,required"`
+	// MaximumTotalCents: Tax-inclusive maximum charge, equal to the approved manual payment, in USD cents.
+	MaximumTotalCents int `json:"maximum_total_cents" yaml:"maximum_total_cents" schema:"maximum_total_cents,required"`
+	// PeriodLimitCents: Maximum total automatic spending per billing period including tax, in USD cents.
+	PeriodLimitCents int `json:"period_limit_cents" yaml:"period_limit_cents" schema:"period_limit_cents,required"`
+	// TermsVersion: Version shown at the time of consent.
+	TermsVersion int `json:"terms_version" yaml:"terms_version" schema:"terms_version,required"`
 }
 
 // RequestAttachments is the type definition for a RequestAttachments.
@@ -9744,6 +10660,24 @@ type RevolveAboutEdge struct {
 	BodiesCreated BodiesCreated `json:"bodies_created" yaml:"bodies_created" schema:"bodies_created"`
 	// BodiesUpdated: Any existing bodies updated by the request.
 	BodiesUpdated BodiesUpdated `json:"bodies_updated" yaml:"bodies_updated" schema:"bodies_updated"`
+}
+
+// RotateAboutX is the type definition for a RotateAboutX.
+type RotateAboutX struct {
+	// Degrees: The rotation angle in degrees.
+	Degrees float64 `json:"degrees" yaml:"degrees" schema:"degrees,required"`
+}
+
+// RotateAboutY is the type definition for a RotateAboutY.
+type RotateAboutY struct {
+	// Degrees: The rotation angle in degrees.
+	Degrees float64 `json:"degrees" yaml:"degrees" schema:"degrees,required"`
+}
+
+// RotateAboutZ is the type definition for a RotateAboutZ.
+type RotateAboutZ struct {
+	// Degrees: The rotation angle in degrees.
+	Degrees float64 `json:"degrees" yaml:"degrees" schema:"degrees,required"`
 }
 
 // Rotation: A rotation defined by an axis, origin of rotation, and an angle.
@@ -10272,6 +11206,12 @@ type SourceRangePrompt struct {
 	Range SourceRange `json:"range" yaml:"range" schema:"range,required"`
 }
 
+// Specifier is the type definition for a Specifier.
+type Specifier struct {
+	// Specifier: The edge specifier that uniquely identifies this edge.
+	Specifier EdgeSpecifier `json:"specifier" yaml:"specifier" schema:"specifier,required"`
+}
+
 // StartPath: The response from the `StartPath` endpoint.
 type StartPath struct {
 }
@@ -10334,6 +11274,32 @@ const (
 	StorageProviderZooManaged StorageProvider = "zoo_managed"
 )
 
+// SubmittedInputs: The order determines which part represents the job.
+type SubmittedInputs struct {
+	// Parts:
+	Parts []SubmittedPart `json:"parts" yaml:"parts" schema:"parts,required"`
+}
+
+// SubmittedPart is the type definition for a SubmittedPart.
+type SubmittedPart struct {
+	// Dependencies: KCL helpers resolved by the server in the same snapshot as the model.
+	Dependencies []string `json:"dependencies" yaml:"dependencies" schema:"dependencies,required"`
+	// Finish:
+	Finish string `json:"finish" yaml:"finish" schema:"finish,required"`
+	// Material:
+	Material string `json:"material" yaml:"material" schema:"material,required"`
+	// Notes:
+	Notes string `json:"notes" yaml:"notes" schema:"notes"`
+	// Path:
+	Path string `json:"path" yaml:"path" schema:"path,required"`
+	// ProjectVersionID: A UUID usually v4 or v7
+	ProjectVersionID UUID `json:"project_version_id" yaml:"project_version_id" schema:"project_version_id,required"`
+	// Quantity:
+	Quantity int `json:"quantity" yaml:"quantity" schema:"quantity,required"`
+	// SupportingFiles:
+	SupportingFiles []SupportingFile `json:"supporting_files" yaml:"supporting_files" schema:"supporting_files,required"`
+}
+
 // SubscriptionActionType: Indicates which kind of Stripe intent requires customer action during subscription creation.
 type SubscriptionActionType string
 
@@ -10352,6 +11318,30 @@ const (
 	SubscriptionBillingModeStandard SubscriptionBillingMode = "standard"
 	// SubscriptionBillingModeContract: Contract-managed billing controlled outside the standard subscription flow.
 	SubscriptionBillingModeContract SubscriptionBillingMode = "contract"
+)
+
+// SubscriptionCheckout: A payment attempt, distinct from the plan currently in effect.
+type SubscriptionCheckout struct {
+	// InvoiceID: Original Stripe invoice. Pass this as the checkout query to resume verification.
+	InvoiceID string `json:"invoice_id" yaml:"invoice_id" schema:"invoice_id,required"`
+	// Status: Current checkout outcome.
+	Status SubscriptionCheckoutStatus `json:"status" yaml:"status" schema:"status,required"`
+}
+
+// SubscriptionCheckoutStatus: Outcome of the most recent subscription checkout.
+type SubscriptionCheckoutStatus string
+
+const (
+	// SubscriptionCheckoutStatusRequiresAction: Complete the invoice PaymentIntent using the returned action.
+	SubscriptionCheckoutStatusRequiresAction SubscriptionCheckoutStatus = "requires_action"
+	// SubscriptionCheckoutStatusProcessing: Stripe has not finished collecting payment or applying the change.
+	SubscriptionCheckoutStatusProcessing SubscriptionCheckoutStatus = "processing"
+	// SubscriptionCheckoutStatusDeclined: Payment failed and the card cannot be used for this attempt.
+	SubscriptionCheckoutStatusDeclined SubscriptionCheckoutStatus = "declined"
+	// SubscriptionCheckoutStatusCanceled: The invoice was voided, the attempt expired or the subscription was canceled.
+	SubscriptionCheckoutStatusCanceled SubscriptionCheckoutStatus = "canceled"
+	// SubscriptionCheckoutStatusActivated: Payment and the local subscription assignment are both confirmed.
+	SubscriptionCheckoutStatusActivated SubscriptionCheckoutStatus = "activated"
 )
 
 // SubscriptionTierFeature: A subscription tier feature.
@@ -10454,6 +11444,14 @@ const (
 	SupportTierPremium SupportTier = "premium"
 )
 
+// SupportingFile is the type definition for a SupportingFile.
+type SupportingFile struct {
+	// Path:
+	Path string `json:"path" yaml:"path" schema:"path,required"`
+	// ProjectVersionID: A UUID usually v4 or v7
+	ProjectVersionID UUID `json:"project_version_id" yaml:"project_version_id" schema:"project_version_id,required"`
+}
+
 // SurfaceArea: The surface area response.
 type SurfaceArea struct {
 	// OutputUnit: The output unit for the surface area.
@@ -10482,6 +11480,12 @@ type SurfaceEdgeReference struct {
 	Edges []FractionOfEdge `json:"edges" yaml:"edges" schema:"edges,required"`
 	// ObjectID: The id of the body.
 	ObjectID UUID `json:"object_id" yaml:"object_id" schema:"object_id,required"`
+}
+
+// SurfaceLocation: Location on the parametric representation of the surface.
+type SurfaceLocation struct {
+	// Param:
+	Param Param `json:"param" yaml:"param" schema:"param,required"`
 }
 
 // Sweep: The response from the `Sweep` endpoint.
@@ -10582,7 +11586,7 @@ type TextToCadResponseCode struct {
 	ModelVersion string `json:"model_version" yaml:"model_version" schema:"model_version,required"`
 	// OutputFormat: The output format of the model.
 	OutputFormat FileExportFormat `json:"output_format" yaml:"output_format" schema:"output_format,required"`
-	// Outputs: The output of the model in the given file format the user requested, base64 encoded. The key of the map is the path of the output file.
+	// Outputs: In JSON, each output file in the requested format is encoded using URL-safe Base64 without padding. The key of the map is the path of the output file.
 	Outputs map[string]Base64 `json:"outputs" yaml:"outputs" schema:"outputs"`
 	// Prompt: The prompt.
 	Prompt string `json:"prompt" yaml:"prompt" schema:"prompt,required"`
@@ -10694,8 +11698,8 @@ type ToggleGraphics struct {
 
 // TokenRevokeRequestForm: The request parameters for the OAuth 2.0 token revocation flow.
 type TokenRevokeRequestForm struct {
-	// ClientID: The client ID.
-	ClientID UUID `json:"client_id" yaml:"client_id" schema:"client_id,required"`
+	// ClientID: A registered client UUID or its approved HTTPS client metadata URL.
+	ClientID string `json:"client_id" yaml:"client_id" schema:"client_id,required"`
 	// ClientSecret: The client secret.
 	ClientSecret string `json:"client_secret" yaml:"client_secret" schema:"client_secret"`
 	// Token: The token to revoke.
@@ -10744,6 +11748,12 @@ type TransformByForPoint4D struct {
 	Property Point4D `json:"property" yaml:"property" schema:"property,required"`
 	// Set: If true, overwrite the previous value with this. If false, the previous value will be modified. E.g. when translating, `set=true` will set a new location, and `set=false` will translate the current location by the given X/Y/Z.
 	Set bool `json:"set" yaml:"set" schema:"set,required"`
+}
+
+// Translate is the type definition for a Translate.
+type Translate struct {
+	// Vector: The displacement along the anchor's local axes.
+	Vector Point3D `json:"vector" yaml:"vector" schema:"vector,required"`
 }
 
 // TwistExtrude: The response from the `TwistExtrude` endpoint.
@@ -11659,10 +12669,8 @@ type Volume struct {
 // WebSocketRequest: WebSocketRequest: The websocket messages the server receives.
 type WebSocketRequest any
 
-// WebSocketRequestBatchID: Authentication header request.
+// WebSocketRequestBatchID: Return information about the connected instance
 type WebSocketRequestBatchID struct {
-	// Headers: The authentication header.
-	Headers map[string]string `json:"headers" yaml:"headers" schema:"headers,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -11675,22 +12683,35 @@ type WebSocketRequestCandidate struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// WebSocketRequestCmd: The client-to-server Ping to ensure the WebSocket stays alive.
+// WebSocketRequestCmd: Capture scene geometry and return a 3DM export.
+// By default, the capture runs at its place in the command stream. With an `execution_id`, it runs at the next eligible batch boundary of that KCL execution.
+//
+// On success, the server sends a binary MessagePack `export` response with the 3DM file in `resp.data.files`. If the encoded file exceeds `max_bytes`, the server sends a JSON text error with code `preview_too_large`.
 type WebSocketRequestCmd struct {
+	// Compression: Optional compression of the 3DM file bytes. Compressed files use the `.3dm.zst` extension. The response envelope stays MessagePack.
+	Compression CompressionType `json:"compression" yaml:"compression" schema:"compression"`
+	// EntityIds: Bodies to capture. An empty list captures all visible bodies. With an execution ID, every explicitly selected body must exist at capture time. Missing body IDs return an error without retrying.
+	EntityIds []UUID `json:"entity_ids" yaml:"entity_ids" schema:"entity_ids"`
+	// ExecutionID: Request ID of an `ExecKclProject` previously sent on this connection. If omitted, the preview runs at its place in the modeling command queue. Only one preview may be outstanding per execution. If the execution is unavailable or finishes before capture, the server returns an error.
+	ExecutionID UUID `json:"execution_id" yaml:"execution_id" schema:"execution_id"`
+	// MaxBytes: Maximum 3DM size in bytes before optional compression, if specified.
+	MaxBytes int `json:"max_bytes" yaml:"max_bytes" schema:"max_bytes"`
+	// RequestID: ID to correlate with the export response.
+	RequestID UUID `json:"request_id" yaml:"request_id" schema:"request_id,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// WebSocketRequestCmdID: The response to a metrics collection request from the server.
+// WebSocketRequestCmdID: The client-to-server Ping to ensure the WebSocket stays alive.
 type WebSocketRequestCmdID struct {
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// WebSocketRequestModelingCmdReq: The response to a metrics collection request from the server.
+type WebSocketRequestModelingCmdReq struct {
 	// Metrics: Collected metrics from the Client's end of the engine connection.
 	Metrics ClientMetrics `json:"metrics" yaml:"metrics" schema:"metrics,required"`
-	// Type:
-	Type string `json:"type" yaml:"type" schema:"type,required"`
-}
-
-// WebSocketRequestModelingCmdReq: Return information about the connected instance
-type WebSocketRequestModelingCmdReq struct {
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -11701,6 +12722,14 @@ type WebSocketRequestOffer struct {
 	Cmd any `json:"cmd" yaml:"cmd" schema:"cmd,required"`
 	// CmdID: ID of command being submitted.
 	CmdID UUID `json:"cmd_id" yaml:"cmd_id" schema:"cmd_id,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
+// WebSocketRequestRequests: Authentication header request.
+type WebSocketRequestRequests struct {
+	// Headers: The authentication header.
+	Headers map[string]string `json:"headers" yaml:"headers" schema:"headers,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -11802,6 +12831,21 @@ type WebsiteSupportForm struct {
 	Phone string `json:"phone" yaml:"phone" schema:"phone"`
 }
 
+// WhichEdge: WhichEdge: Somewhere specific on a 3D body to create an anchor on.
+type WhichEdge any
+
+// WhichEdgeID: Find the edge by its ID. If possible, prefer Specifier.
+type WhichEdgeID struct {
+	// ID:
+	ID ID `json:"id" yaml:"id" schema:"id,required"`
+}
+
+// WhichEdgeSpecifier: Find the edge topologically, by reference to the body's faces. Recommended to use this over other variants.
+type WhichEdgeSpecifier struct {
+	// Specifier:
+	Specifier Specifier `json:"specifier" yaml:"specifier" schema:"specifier,required"`
+}
+
 // Winding: Direction of traversal around a planar curve, viewed from its positive normal.
 type Winding string
 
@@ -11888,6 +12932,8 @@ type ZooProductSubscriptions struct {
 	ActionClientSecret string `json:"action_client_secret" yaml:"action_client_secret" schema:"action_client_secret"`
 	// ActionType: Type of intent associated with `action_client_secret`.
 	ActionType SubscriptionActionType `json:"action_type" yaml:"action_type" schema:"action_type"`
+	// Checkout: Checkout result. The modeling app above always describes current access.
+	Checkout SubscriptionCheckout `json:"checkout" yaml:"checkout" schema:"checkout"`
 	// ModelingApp: A modeling app subscription.
 	ModelingApp ModelingAppSubscriptionTier `json:"modeling_app" yaml:"modeling_app" schema:"modeling_app,required"`
 }
