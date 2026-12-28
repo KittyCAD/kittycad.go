@@ -70,6 +70,7 @@ func NewClient(token, userAgent string) (*Client, error) {
 	client.App = &AppService{client: client}
 	client.Beta = &BetaService{client: client}
 	client.Constant = &ConstantService{client: client}
+	client.Event = &EventService{client: client}
 	client.Executor = &ExecutorService{client: client}
 	client.Factory = &FactoryService{client: client}
 	client.File = &FileService{client: client}
