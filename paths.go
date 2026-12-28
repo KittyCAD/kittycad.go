@@ -549,6 +549,44 @@ func (s *HiddenService) PostAuthSaml(providerId UUID, body []byte) error {
 
 }
 
+// GetPublicCreditBundles: List credit bundles currently available for sale.
+func (s *PaymentService) GetPublicCreditBundles() (*[]PublicBundleOffer, error) {
+	// Create the url.
+	path := "/billing/credit-bundles"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded []PublicBundleOffer
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // CommunitySso: Authorize an inbound auth request from our Community page.
 // Parameters
 //
@@ -708,7 +746,7 @@ func (s *ExecutorService) ListExecutionJobs(limit int, pageToken string, status 
 }
 
 // CreateExecutionJob: Submit an execution job.
-// Requires the execution_jobs feature for the active user or organization. Retry a submission with the same Idempotency-Key and request body to recover the original job.
+// Retry a submission with the same Idempotency-Key and request body to recover the original job.
 //
 // Parameters
 //
@@ -1261,7 +1299,7 @@ func (s *FileService) CreateConversionOptions(body *MultipartForm) (*FileConvers
 }
 
 // CreateConversion: Convert CAD file with defaults.
-// If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
+// This endpoint does not accept KCL as a source format. If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
 //
 // Convert a CAD file from one format to another. If the file being converted is larger than 25MB, it will be performed asynchronously.
 //
@@ -1398,13 +1436,7 @@ func (s *FileService) CreateDensity(srcFormat FileImportFormat, materialMass flo
 // Parameters
 //
 //   - `lang`: The language code is written in.
-//
-//     <details><summary>JSON schema</summary>
-//
-//     ```json { "description": "The language code is written in.", "oneOf": [ { "description": "The `go` programming language.", "type": "string", "enum": [ "go" ] }, { "description": "The `python` programming language.", "type": "string", "enum": [ "python" ] }, { "description": "The `node` programming language.", "type": "string", "enum": [ "node" ] } ] } ``` </details>
-//
 //   - `output`
-//
 //   - `body`
 func (s *ExecutorService) CreateFileExecution(lang CodeLanguage, output string, body []byte) (*CodeOutput, error) {
 	// Create the url.
@@ -1766,11 +1798,6 @@ func (s *MlService) ListConversationsForUser(limit int, pageToken string, sortBy
 // Parameters
 //
 //   - `codeOption`: `CodeOption`
-//
-//     <details><summary>JSON schema</summary>
-//
-//     ```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details>
-//
 //   - `body`
 func (s *MlService) CreateProprietaryToKcl(codeOption CodeOption, body *MultipartForm) (*KclModel, error) {
 	// Create the url.
@@ -2237,9 +2264,10 @@ func (s *Oauth2Service) DenyAuthorizationRequest(requestId UUID) (*Oauth2Authori
 //   - `redirectUri`
 //   - `state`
 //   - `scope`: OAuth 2.0 scopes encoded as a space-delimited string.
+//   - `resource`
 //   - `codeChallenge`
 //   - `codeChallengeMethod`: The PKCE code challenge method.
-func (s *Oauth2Service) Authorize(responseType Oauth2AuthorizationResponseType, clientId UUID, redirectUri URL, state string, scope string, codeChallenge string, codeChallengeMethod Oauth2CodeChallengeMethod) error {
+func (s *Oauth2Service) Authorize(responseType Oauth2AuthorizationResponseType, clientId string, redirectUri URL, state string, scope string, resource string, codeChallenge string, codeChallengeMethod Oauth2CodeChallengeMethod) error {
 	// Create the url.
 	path := "/oauth2/authorize"
 	targetURL := resolveRelative(s.client.server, path)
@@ -2253,10 +2281,11 @@ func (s *Oauth2Service) Authorize(responseType Oauth2AuthorizationResponseType, 
 	// Add the parameters to the url.
 	if err := expandURL(req.URL, map[string]string{
 		"response_type":         string(responseType),
-		"client_id":             clientId.String(),
+		"client_id":             clientId,
 		"redirect_uri":          redirectUri.String(),
 		"state":                 state,
 		"scope":                 scope,
+		"resource":              resource,
 		"code_challenge":        codeChallenge,
 		"code_challenge_method": string(codeChallengeMethod),
 	}); err != nil {
@@ -4195,7 +4224,7 @@ func (s *OrgService) GetDatasetConversionStats(id UUID) (*OrgDatasetConversionSt
 }
 
 // UploadDatasetFiles: Upload source files into a Zoo-managed dataset.
-// This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When both `org_dataset_cloud_projects` and `org_dataset_reference_files` are enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative.
+// This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When `org_dataset_reference_files` is enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative.
 //
 // Parameters
 //
@@ -4247,6 +4276,56 @@ func (s *OrgService) UploadDatasetFiles(id UUID, body *MultipartForm) (*UploadOr
 		return nil, errors.New("request returned an empty body in the response")
 	}
 	var decoded UploadOrgDatasetFilesResponse
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// ListOrgInvoices: List paid Factory invoices for your organization.
+// Parameters
+//
+//   - `limit`
+//   - `pageToken`
+func (s *FactoryService) ListOrgInvoices(limit int, pageToken string) (*FactoryInvoiceSummaryResultsPage, error) {
+	// Create the url.
+	path := "/org/factory/invoices"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"limit":      strconv.Itoa(limit),
+		"page_token": pageToken,
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded FactoryInvoiceSummaryResultsPage
 	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
 		return nil, fmt.Errorf("error decoding response body: %v", err)
 	}
@@ -4451,6 +4530,54 @@ func (s *FactoryService) GetOrgJobFile(jobId UUID, fileId UUID) error {
 
 }
 
+// GetOrgInvoice: Get an itemized paid Factory invoice for your organization.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+func (s *FactoryService) GetOrgInvoice(jobId UUID) (*FactoryInvoiceDocument, error) {
+	// Create the url.
+	path := "/org/factory/jobs/{{.job_id}}/invoice"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"job_id": jobId.String(),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded FactoryInvoiceDocument
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // GetOrgQuote: Get your organization's published Factory quote and current checkout amounts. Requires organization membership.
 // Parameters
 //
@@ -4505,7 +4632,7 @@ func (s *FactoryService) GetOrgQuote(jobId UUID, quoteId UUID, paymentAttemptId 
 
 }
 
-// AcceptOrgQuote: Accept your organization's current Factory quote and charge its default card. Requires organization membership.
+// AcceptOrgQuote: Recover an already-paid legacy Factory invoice for your organization.
 // Parameters
 //
 //   - `jobId`: A UUID usually v4 or v7
@@ -4602,6 +4729,66 @@ func (s *FactoryService) DeclineOrgQuote(jobId UUID, quoteId UUID) (*FactoryCust
 		return nil, errors.New("request returned an empty body in the response")
 	}
 	var decoded FactoryCustomerJobSummary
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// PayOrgQuote: Pay for an organization Factory order at its reviewed total.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+//   - `quoteId`: A UUID usually v4 or v7
+//   - `body`: Authorize only the reviewed price on the reviewed card.
+func (s *FactoryService) PayOrgQuote(jobId UUID, quoteId UUID, body FactoryPaymentAuthorization) (*PurchaseOutcome, error) {
+	// Create the url.
+	path := "/org/factory/jobs/{{.job_id}}/quotes/{{.quote_id}}/pay"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Encode the request body as json.
+	b := new(bytes.Buffer)
+	if err := json.NewEncoder(b).Encode(body); err != nil {
+		return nil, fmt.Errorf("encoding json body request failed: %v", err)
+	}
+
+	// Create the request.
+	req, err := http.NewRequest("POST", targetURL, b)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Add("Content-Type", "application/json")
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"job_id":   jobId.String(),
+		"quote_id": quoteId.String(),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded PurchaseOutcome
 	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
 		return nil, fmt.Errorf("error decoding response body: %v", err)
 	}
@@ -5803,7 +5990,11 @@ func (s *PaymentService) SetDefaultMethodForOrg(id string) error {
 
 // GetOrgSubscription: Get the subscription for an org.
 // This endpoint requires authentication by any member of an org. It gets the subscription for the authenticated user's org.
-func (s *PaymentService) GetOrgSubscription() (*ZooProductSubscriptions, error) {
+//
+// Parameters
+//
+//   - `checkout`
+func (s *PaymentService) GetOrgSubscription(checkout string) (*ZooProductSubscriptions, error) {
 	// Create the url.
 	path := "/org/payment/subscriptions"
 	targetURL := resolveRelative(s.client.server, path)
@@ -5812,6 +6003,13 @@ func (s *PaymentService) GetOrgSubscription() (*ZooProductSubscriptions, error) 
 	req, err := http.NewRequest("GET", targetURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"checkout": checkout,
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
 	}
 
 	// Send the request.
@@ -8569,6 +8767,238 @@ func (s *UserService) RemoveAvatar() error {
 
 }
 
+// AuthorizeUserBundleRepurchase: Authorize automatic repurchase after a successful manual bundle purchase.
+// Metered API usage that spends the last available credit can trigger one purchase of the same bundle on the same card. The total including tax cannot exceed the approved charge or the remaining period limit. A decline pauses repurchases. Enabling at zero does not initiate a charge.
+//
+// Parameters
+//
+//   - `body`: Explicit permission to buy the same bundle once per future depletion by metered usage. The saved card and maximum charge are taken from a completed manual purchase.
+func (s *PaymentService) AuthorizeUserBundleRepurchase(body RepurchaseApproval) (*AutoRepurchase, error) {
+	// Create the url.
+	path := "/user/billing/auto-repurchase"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Encode the request body as json.
+	b := new(bytes.Buffer)
+	if err := json.NewEncoder(b).Encode(body); err != nil {
+		return nil, fmt.Errorf("encoding json body request failed: %v", err)
+	}
+
+	// Create the request.
+	req, err := http.NewRequest("PUT", targetURL, b)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Add("Content-Type", "application/json")
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded AutoRepurchase
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// RevokeUserBundleRepurchase: Revoke permission for future repurchases. A payment already in progress may finish.
+// Parameters
+//
+//   - `authorizationId`: A UUID usually v4 or v7
+func (s *PaymentService) RevokeUserBundleRepurchase(authorizationId UUID) error {
+	// Create the url.
+	path := "/user/billing/auto-repurchase"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("DELETE", targetURL, nil)
+	if err != nil {
+		return fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"authorization_id": authorizationId.String(),
+	}); err != nil {
+		return fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return err
+	}
+
+	// Return.
+	return nil
+
+}
+
+// PurchaseUserBundle: Pay for a personal bundle or resume the same payment.
+// Show the quoted total and card before submitting. The first successful purchase switches off pay-as-you-go. Reuse the same quote ID after network errors or bank authentication. Never store the client secret or include it in a URL.
+//
+// Parameters
+//
+//   - `body`: Customer approval of a single checkout, including resuming authentication.
+func (s *PaymentService) PurchaseUserBundle(body BundleApproval) (*BundleCheckout, error) {
+	// Create the url.
+	path := "/user/billing/bundle-purchases"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Encode the request body as json.
+	b := new(bytes.Buffer)
+	if err := json.NewEncoder(b).Encode(body); err != nil {
+		return nil, fmt.Errorf("encoding json body request failed: %v", err)
+	}
+
+	// Create the request.
+	req, err := http.NewRequest("POST", targetURL, b)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Add("Content-Type", "application/json")
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded BundleCheckout
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// QuoteUserBundle: Quote a personal credit bundle, including tax and the saved card to charge.
+// Parameters
+//
+//   - `body`: Request a tax-inclusive price for one offer.
+func (s *PaymentService) QuoteUserBundle(body BundleQuoteRequest) (*BundleQuote, error) {
+	// Create the url.
+	path := "/user/billing/bundle-quotes"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Encode the request body as json.
+	b := new(bytes.Buffer)
+	if err := json.NewEncoder(b).Encode(body); err != nil {
+		return nil, fmt.Errorf("encoding json body request failed: %v", err)
+	}
+
+	// Create the request.
+	req, err := http.NewRequest("POST", targetURL, b)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Add("Content-Type", "application/json")
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded BundleQuote
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// GetUserBundles: Get your personal credit bundle offers, recent purchases and repurchase settings.
+// Credits can fund existing usage invoices. Factory orders are excluded. Checking this page never charges a payment method.
+func (s *PaymentService) GetUserBundles() (*BundleOverview, error) {
+	// Create the url.
+	path := "/user/billing/bundles"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded BundleOverview
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // GetUserUsageCollectionThreshold: Get your personal aggregate-usage collection threshold.
 // The effective threshold is the amount of accrued, unfunded usage that causes an early invoice before the normal billing-period close.
 func (s *PaymentService) GetUserUsageCollectionThreshold() (*AggregateUsageCollectionThresholdView, error) {
@@ -8921,6 +9351,51 @@ func (s *UserService) EmailMarketingConsentSeenCreate() error {
 
 }
 
+// User: Listen for project changes.
+// Streams notifications for the authenticated user's personal projects and active organization's projects.
+//
+// Returns text/event-stream. Authenticate with session cookies or a bearer token.
+//
+// Wait for `ready` before loading project state with a GET. The stream sends it once its subscriptions are active. Buffer events during the GET and repeat this sequence after reconnecting. Notifications are best effort and may be duplicated or arrive out of order. Missed events are not replayed; Last-Event-ID is ignored.
+//
+// Named events carry an ApiEvent JSON object. Supported events are project_changed, project_metadata_changed, project_access_changed, and project_deleted. A null changes list requires a full project manifest read. File IDs in project_changed belong to its immutable revision; use that version's download endpoint to read the notified bytes.
+func (s *EventService) User() (*string, error) {
+	// Create the url.
+	path := "/user/events"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded string
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // GetSelfExtended: Get extended information about your user.
 // Get the user information for the authenticated user.
 //
@@ -9014,6 +9489,56 @@ func (s *FactoryService) GetUserFinishes(limit int, pageToken string) (*FactoryC
 
 }
 
+// ListUserInvoices: List paid Factory invoices for your account.
+// Parameters
+//
+//   - `limit`
+//   - `pageToken`
+func (s *FactoryService) ListUserInvoices(limit int, pageToken string) (*FactoryInvoiceSummaryResultsPage, error) {
+	// Create the url.
+	path := "/user/factory/invoices"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"limit":      strconv.Itoa(limit),
+		"page_token": pageToken,
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded FactoryInvoiceSummaryResultsPage
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // ListUserJobs: List your personal Factory jobs.
 // Returns jobs owned by your account, including archived jobs. Jobs with an organization owner belong to that organization, even when your account is also associated with them; use `GET /org/factory/jobs` to list those jobs. Results are paginated, newest first by default, with the job id breaking ties. Internal communication, financial details, and file storage locations are omitted.
 //
@@ -9072,8 +9597,10 @@ func (s *FactoryService) ListUserJobs(limit int, pageToken string, sortBy Create
 
 }
 
-// CreateUserJob: Submit a part for manufacturing. Requires a signed-in Zoo account.
-// The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - one or more file parts (any part name). At least one file is required.
+// CreateUserJob: Submit one or more parts for manufacturing. Requires a signed-in Zoo account.
+// The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.
+//
+// For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select any mix of KCL, STEP, and STP models from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
 //
 // The submitter's identity (email, name, user id) comes from the authenticated account, not the form.
 //
@@ -9273,7 +9800,55 @@ func (s *FactoryService) GetUserJobFile(jobId UUID, fileId UUID) error {
 
 }
 
-// GetUserQuote: Get your published Factory quote with its current shipping, tax, credits, and checkout total.
+// GetUserInvoice: Get an itemized paid Factory invoice for your account.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+func (s *FactoryService) GetUserInvoice(jobId UUID) (*FactoryInvoiceDocument, error) {
+	// Create the url.
+	path := "/user/factory/jobs/{{.job_id}}/invoice"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"job_id": jobId.String(),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded FactoryInvoiceDocument
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// GetUserQuote: Get your published Factory quote with shipping, tax, and the checkout total.
 // Parameters
 //
 //   - `jobId`: A UUID usually v4 or v7
@@ -9327,7 +9902,7 @@ func (s *FactoryService) GetUserQuote(jobId UUID, quoteId UUID, paymentAttemptId
 
 }
 
-// AcceptUserQuote: Accept your current Factory quote and immediately charge your default card. Production starts only after successful payment.
+// AcceptUserQuote: Recover an already-paid legacy Factory invoice. For new payments, use the quote payment endpoint.
 // Parameters
 //
 //   - `jobId`: A UUID usually v4 or v7
@@ -9424,6 +9999,66 @@ func (s *FactoryService) DeclineUserQuote(jobId UUID, quoteId UUID) (*FactoryCus
 		return nil, errors.New("request returned an empty body in the response")
 	}
 	var decoded FactoryCustomerJobSummary
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// PayUserQuote: Pay for a personal Factory order at its reviewed total.
+// Parameters
+//
+//   - `jobId`: A UUID usually v4 or v7
+//   - `quoteId`: A UUID usually v4 or v7
+//   - `body`: Authorize only the reviewed price on the reviewed card.
+func (s *FactoryService) PayUserQuote(jobId UUID, quoteId UUID, body FactoryPaymentAuthorization) (*PurchaseOutcome, error) {
+	// Create the url.
+	path := "/user/factory/jobs/{{.job_id}}/quotes/{{.quote_id}}/pay"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Encode the request body as json.
+	b := new(bytes.Buffer)
+	if err := json.NewEncoder(b).Encode(body); err != nil {
+		return nil, fmt.Errorf("encoding json body request failed: %v", err)
+	}
+
+	// Create the request.
+	req, err := http.NewRequest("POST", targetURL, b)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Add("Content-Type", "application/json")
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"job_id":   jobId.String(),
+		"quote_id": quoteId.String(),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded PurchaseOutcome
 	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
 		return nil, fmt.Errorf("error decoding response body: %v", err)
 	}
@@ -10526,7 +11161,11 @@ func (s *PaymentService) SetDefaultMethodForUser(id string) error {
 
 // GetUserSubscription: Get the subscription for a user.
 // This endpoint requires authentication by any Zoo user. It gets the subscription for the user.
-func (s *PaymentService) GetUserSubscription() (*ZooProductSubscriptions, error) {
+//
+// Parameters
+//
+//   - `checkout`
+func (s *PaymentService) GetUserSubscription(checkout string) (*ZooProductSubscriptions, error) {
 	// Create the url.
 	path := "/user/payment/subscriptions"
 	targetURL := resolveRelative(s.client.server, path)
@@ -10535,6 +11174,13 @@ func (s *PaymentService) GetUserSubscription() (*ZooProductSubscriptions, error)
 	req, err := http.NewRequest("GET", targetURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"checkout": checkout,
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
 	}
 
 	// Send the request.
@@ -10957,17 +11603,17 @@ func (s *ProjectService) DeleteLibrary(id UUID, expectedRevision string) error {
 
 }
 
-// RenameLibrary: Rename a library owned by the user or their active organization.
-// Send JSON containing `name` and `expected_revision`, using the library's `revision` from the last library list response. The personal owner or an admin of the active organization can rename the library. Names follow the same validation and uniqueness rules as library creation.
+// RenameLibrary: Update a library owned by the user or their active organization.
+// Send `expected_revision` from the last library response and at least one of `name` or `description`. Send a Markdown string to set the description, or `null` to clear it. Omitted fields retain their existing values. The personal owner or an admin of the active organization can update the library. Names follow the same validation and uniqueness rules as library creation.
 //
-// HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Renaming keeps the library ID, ownership, and project assignments unchanged.
+// HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Updating keeps the library ID, ownership, and project assignments unchanged.
 //
-// Renaming doesn't change the library's source.
+// Updating doesn't change the library's source.
 //
 // Parameters
 //
 //   - `id`: A UUID usually v4 or v7
-//   - `body`: Request to rename a cloud project library.
+//   - `body`: Request to update a cloud project library.
 func (s *ProjectService) RenameLibrary(id UUID, body RenameProjectLibraryRequest) (*ProjectLibraryResponse, error) {
 	// Create the url.
 	path := "/user/project-libraries/{{.id}}"
@@ -11203,7 +11849,8 @@ func (s *ProjectService) Create(body *MultipartForm) (*ProjectResponse, error) {
 // Parameters
 //
 //   - `id`: A UUID usually v4 or v7
-func (s *ProjectService) Get(id UUID) (*ProjectResponse, error) {
+//   - `includeScene`
+func (s *ProjectService) Get(id UUID, includeScene bool) (*ProjectResponse, error) {
 	// Create the url.
 	path := "/user/projects/{{.id}}"
 	targetURL := resolveRelative(s.client.server, path)
@@ -11216,7 +11863,8 @@ func (s *ProjectService) Get(id UUID) (*ProjectResponse, error) {
 
 	// Add the parameters to the url.
 	if err := expandURL(req.URL, map[string]string{
-		"id": id.String(),
+		"id":            id.String(),
+		"include_scene": strconv.FormatBool(includeScene),
 	}); err != nil {
 		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
 	}
@@ -11248,6 +11896,8 @@ func (s *ProjectService) Get(id UUID) (*ProjectResponse, error) {
 }
 
 // Update: Replace one of the authenticated user's projects.
+// An unchanged save returns the current version.
+//
 // Content saves use the project's content `revision` as `expected_revision` and preserve its current library assignment and publication state. Omitting `library_id`, setting it to null, or supplying another library ID here does not move the project. Use `PUT /user/projects/{id}/library` with `metadata_revision` for library changes.
 //
 // Parameters
@@ -11964,7 +12614,8 @@ func (s *ProjectService) CreateVersion(id UUID, idempotencyKey string, body *Mul
 //
 //   - `id`: A UUID usually v4 or v7
 //   - `versionId`: A UUID usually v4 or v7
-func (s *ProjectService) GetVersion(id UUID, versionId UUID) (*ProjectVersionDetailResponse, error) {
+//   - `includeScene`
+func (s *ProjectService) GetVersion(id UUID, versionId UUID, includeScene bool) (*ProjectVersionDetailResponse, error) {
 	// Create the url.
 	path := "/user/projects/{{.id}}/versions/{{.version_id}}"
 	targetURL := resolveRelative(s.client.server, path)
@@ -11974,6 +12625,125 @@ func (s *ProjectService) GetVersion(id UUID, versionId UUID) (*ProjectVersionDet
 	if err != nil {
 		return nil, fmt.Errorf("error creating request: %v", err)
 	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"id":            id.String(),
+		"version_id":    versionId.String(),
+		"include_scene": strconv.FormatBool(includeScene),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded ProjectVersionDetailResponse
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// ListArtifacts: List artifacts belonging to one saved project version. Results are ordered newest first.
+// Parameters
+//
+//   - `id`: A UUID usually v4 or v7
+//   - `versionId`: A UUID usually v4 or v7
+//   - `limit`
+//   - `pageToken`
+func (s *ProjectService) ListArtifacts(id UUID, versionId UUID, limit int, pageToken string) (*ProjectArtifactResultsPage, error) {
+	// Create the url.
+	path := "/user/projects/{{.id}}/versions/{{.version_id}}/artifacts"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"id":         id.String(),
+		"version_id": versionId.String(),
+		"limit":      strconv.Itoa(limit),
+		"page_token": pageToken,
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded ProjectArtifactResultsPage
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// CreateArtifacts: Upload one or more immutable artifacts for a saved project version.
+// Send a JSON `body` part containing `artifacts` with name, kind, and content_type, plus one file part per name. All files are published atomically. An upload contains at most 32 outputs and 64 MiB of file contents. Metadata is an object of at most 16 KiB per artifact. The server records the authenticated uploader and assigns user_upload provenance.
+//
+// Parameters
+//
+//   - `id`: A UUID usually v4 or v7
+//   - `versionId`: A UUID usually v4 or v7
+//   - `body`
+func (s *ProjectService) CreateArtifacts(id UUID, versionId UUID, body *MultipartForm) (*[]ProjectArtifact, error) {
+	// Create the url.
+	path := "/user/projects/{{.id}}/versions/{{.version_id}}/artifacts"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Finalize the multipart body before sending it.
+	if body == nil {
+		return nil, errors.New("multipart body is nil")
+	}
+	if err := body.Close(); err != nil {
+		return nil, fmt.Errorf("closing multipart body failed: %v", err)
+	}
+
+	// Create the request.
+	req, err := http.NewRequest("POST", targetURL, body.buffer)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Set("Content-Type", body.ContentType())
 
 	// Add the parameters to the url.
 	if err := expandURL(req.URL, map[string]string{
@@ -11999,7 +12769,111 @@ func (s *ProjectService) GetVersion(id UUID, versionId UUID) (*ProjectVersionDet
 	if resp.Body == nil {
 		return nil, errors.New("request returned an empty body in the response")
 	}
-	var decoded ProjectVersionDetailResponse
+	var decoded []ProjectArtifact
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// GetArtifact: Get metadata for one artifact belonging to a saved project version.
+// Parameters
+//
+//   - `id`: A UUID usually v4 or v7
+//   - `versionId`: A UUID usually v4 or v7
+//   - `artifactId`: A UUID usually v4 or v7
+func (s *ProjectService) GetArtifact(id UUID, versionId UUID, artifactId UUID) (*ProjectArtifact, error) {
+	// Create the url.
+	path := "/user/projects/{{.id}}/versions/{{.version_id}}/artifacts/{{.artifact_id}}"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"id":          id.String(),
+		"version_id":  versionId.String(),
+		"artifact_id": artifactId.String(),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded ProjectArtifact
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// DownloadArtifact: Download the exact contents of an artifact belonging to a saved project version.
+// Parameters
+//
+//   - `id`: A UUID usually v4 or v7
+//   - `versionId`: A UUID usually v4 or v7
+//   - `artifactId`: A UUID usually v4 or v7
+func (s *ProjectService) DownloadArtifact(id UUID, versionId UUID, artifactId UUID) (*[]byte, error) {
+	// Create the url.
+	path := "/user/projects/{{.id}}/versions/{{.version_id}}/artifacts/{{.artifact_id}}/contents"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"id":          id.String(),
+		"version_id":  versionId.String(),
+		"artifact_id": artifactId.String(),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded []byte
 	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
 		return nil, fmt.Errorf("error decoding response body: %v", err)
 	}
@@ -12581,6 +13455,96 @@ func (s *MlService) CreateTextToCadPartFeedback(id UUID, feedback MlFeedback) er
 
 }
 
+// GetSimulationPermission: Get the signed-in user's simulation permission.
+func (s *MlService) GetSimulationPermission() (*SimulationPermissionSettings, error) {
+	// Create the url.
+	path := "/user/zookeeper/simulation-permission"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Create the request.
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded SimulationPermissionSettings
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
+// SetSimulationPermission: Set the signed-in user's simulation permission.
+// Send the version from the last read or save. A stale version returns 409.
+//
+// Parameters
+//
+//   - `body`: Saved permission for Zookeeper simulations across the user's projects.
+func (s *MlService) SetSimulationPermission(body SimulationPermissionSettings) (*SimulationPermissionSettings, error) {
+	// Create the url.
+	path := "/user/zookeeper/simulation-permission"
+	targetURL := resolveRelative(s.client.server, path)
+
+	// Encode the request body as json.
+	b := new(bytes.Buffer)
+	if err := json.NewEncoder(b).Encode(body); err != nil {
+		return nil, fmt.Errorf("encoding json body request failed: %v", err)
+	}
+
+	// Create the request.
+	req, err := http.NewRequest("PUT", targetURL, b)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Add("Content-Type", "application/json")
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded SimulationPermissionSettings
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // GetExtended: Get extended information about a user.
 // To get information about yourself, use `/users-extended/me` as the endpoint. By doing so you will get the user information for the authenticated user.
 //
@@ -13047,6 +14011,8 @@ func (s *ExecutorService) CreateTerm() (*websocket.Conn, error) {
 //
 // The general use-case is to fire off `{ type: "user", content: "my prompt goes here" }` messages and interpret the various message types that return.
 //
+// Fresh user message content is limited to 5,000 UTF-16 code units, matching JavaScript string length. Larger prompts receive an error before a turn starts; send larger text through `additional_files` instead. Attached files, project context, and replayed conversation history are outside this limit.
+//
 // Notable behavior: **ONLY KCL IS RETURNED.** It's a common misunderstanding that Zookeeper returns models in formats such as STEP and STL directly. This is incorrect. All outputs are in KCL, which can then be fed into the [Engine API](/docs/developer-tools/engine-api) (specifically the `exec_kcl_project` command) or the [Zoo CLI](/docs/developer-tools/cli/manual) (`zoo kcl snapshot ...`).
 //
 // In the future we may add a more direct method, but you can always rely on those.
@@ -13057,9 +14023,10 @@ func (s *ExecutorService) CreateTerm() (*websocket.Conn, error) {
 //   - `conversationId`
 //   - `replayAttachmentMode`: Controls whether replayed attachments are sent inline or fetched on demand.
 //   - `replayPagination`
+//   - `replayAttachmentIds`
 //   - `pr`
 //   - `body`: The types of messages that can be sent by the client to the server.
-func (s *MlService) CopilotWs(replay bool, conversationId UUID, replayAttachmentMode MlCopilotReplayAttachmentMode, replayPagination bool, pr int, body any) (*websocket.Conn, error) {
+func (s *MlService) CopilotWs(replay bool, conversationId UUID, replayAttachmentMode MlCopilotReplayAttachmentMode, replayPagination bool, replayAttachmentIds bool, pr int, body any) (*websocket.Conn, error) {
 	// Create the url.
 	path := "/ws/ml/copilot"
 	targetURL := resolveRelative(s.client.server, path)
