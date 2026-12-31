@@ -679,6 +679,12 @@ const (
 // AnnotationMbdLeaderPosition: AnnotationMbdLeaderPosition: Parameters for defining a specific MBD Leader Position within an Entity
 type AnnotationMbdLeaderPosition any
 
+// AnnotationMbdLeaderPositionAngleFrom: Measures the Angle dimension from the given "from" face Currently requires both faces to be planar and non-parallel Note use a negative Y offset within the AnnotationBasicDimension to request an exterior angle measurement, otherwise the interior angle is measured.
+type AnnotationMbdLeaderPositionAngleFrom struct {
+	// AngleFrom:
+	AngleFrom map[string]any `json:"angle_from" yaml:"angle_from" schema:"angle_from,required"`
+}
+
 // AnnotationMbdLeaderPositionAuto: Used in dimension measurements for the to_entity_leader_pos field. Automatically determines which type of leader position to use. If the entity is planar and this is a to_entity_leader_pos dimension field, then StepFrom is used. If the entity is circular or cylindrical, Centroid is used. If the entity is a linear edge NormalizedPos { 0.5, N/A } is used If no other cases apply, then NormalizedPos { 0.5, 0.5 } is used
 type AnnotationMbdLeaderPositionAuto struct {
 	// Auto:
@@ -1411,6 +1417,14 @@ const (
 	BlendTypeTangent BlendType = "tangent"
 )
 
+// Blind is the type definition for a Blind.
+type Blind struct {
+	// Opening: The geometry recognized at one open end, looking inward along the hole profile. Classification examines up to three adjacent wall sections and treats radii within 0.001 mm as equal.
+	Opening Opening `json:"opening" yaml:"opening" schema:"opening,required"`
+	// Profile:
+	Profile []HoleSection `json:"profile" yaml:"profile" schema:"profile,required"`
+}
+
 // BlockReason: The reason for blocking a user.
 type BlockReason string
 
@@ -1499,6 +1513,21 @@ type BooleanUnion struct {
 	ExtraSolidIds []UUID `json:"extra_solid_ids" yaml:"extra_solid_ids" schema:"extra_solid_ids"`
 }
 
+// Bottom: Bottom: The bottom of a blind hole is *always* stored as the last section of its profile. Blind-hole depth is measured from the opening to the start of this surface.
+type Bottom any
+
+// BottomConical is the type definition for a BottomConical.
+type BottomConical struct {
+	// Conical:
+	Conical Conical `json:"conical" yaml:"conical" schema:"conical,required"`
+}
+
+// BottomFlat is the type definition for a BottomFlat.
+type BottomFlat struct {
+	// Flat:
+	Flat Flat `json:"flat" yaml:"flat" schema:"flat,required"`
+}
+
 // BoundingBox: The response from the 'BoundingBox'.
 type BoundingBox struct {
 	// Center: Center of the box.
@@ -1535,7 +1564,7 @@ type BundleOffer struct {
 	BundleID UUID `json:"bundle_id" yaml:"bundle_id" schema:"bundle_id,required"`
 	// CreditCents: General Zoo credits added on successful collection.
 	CreditCents int `json:"credit_cents" yaml:"credit_cents" schema:"credit_cents,required"`
-	// PriceCents: Price before tax.
+	// PriceCents: Price including tax.
 	PriceCents int `json:"price_cents" yaml:"price_cents" schema:"price_cents,required"`
 }
 
@@ -1609,7 +1638,7 @@ type BundleQuote struct {
 	PaymentMethodID string `json:"payment_method_id" yaml:"payment_method_id" schema:"payment_method_id,required"`
 	// QuoteID: One immutable purchase identity. Reuse this ID on retries.
 	QuoteID UUID `json:"quote_id" yaml:"quote_id" schema:"quote_id,required"`
-	// TaxCents: Tax in USD cents.
+	// TaxCents: Tax in USD cents, already included in the total.
 	TaxCents int `json:"tax_cents" yaml:"tax_cents" schema:"tax_cents,required"`
 	// TotalCents: Exact amount to collect from the card in USD cents.
 	TotalCents int `json:"total_cents" yaml:"total_cents" schema:"total_cents,required"`
@@ -2045,6 +2074,28 @@ const (
 type ComputeOrthographicProjection struct {
 	// Curves: Bounded curves in projection-local coordinates, with lengths in millimeters. Curve ordering is not a persistent identity. An empty list is valid.
 	Curves []ProjectionCurve `json:"curves" yaml:"curves" schema:"curves,required"`
+}
+
+// Cone is the type definition for a Cone.
+type Cone struct {
+	// Depth:
+	Depth float64 `json:"depth" yaml:"depth" schema:"depth,required"`
+	// EndRadius:
+	EndRadius float64 `json:"end_radius" yaml:"end_radius" schema:"end_radius,required"`
+	// FaceIds:
+	FaceIds []int `json:"face_ids" yaml:"face_ids" schema:"face_ids,required"`
+	// StartRadius:
+	StartRadius float64 `json:"start_radius" yaml:"start_radius" schema:"start_radius,required"`
+}
+
+// Conical is the type definition for a Conical.
+type Conical struct {
+	// FaceIds:
+	FaceIds []int `json:"face_ids" yaml:"face_ids" schema:"face_ids,required"`
+	// PointAngle: Full included angle at the apex, serialized in radians.
+	PointAngle float64 `json:"point_angle" yaml:"point_angle" schema:"point_angle,required"`
+	// StartRadius: Radius at the circular base. The end radius at the apex is always 0.0.
+	StartRadius float64 `json:"start_radius" yaml:"start_radius" schema:"start_radius,required"`
 }
 
 // Conversation: A conversation composed of many ML prompts.
@@ -2505,6 +2556,16 @@ type CutTypeV2Custom struct {
 type CutTypeV2Fillet struct {
 	// Fillet:
 	Fillet Fillet `json:"fillet" yaml:"fillet" schema:"fillet,required"`
+}
+
+// Cylinder is the type definition for a Cylinder.
+type Cylinder struct {
+	// Depth:
+	Depth float64 `json:"depth" yaml:"depth" schema:"depth,required"`
+	// FaceIds:
+	FaceIds []int `json:"face_ids" yaml:"face_ids" schema:"face_ids,required"`
+	// Radius:
+	Radius float64 `json:"radius" yaml:"radius" schema:"radius,required"`
 }
 
 // Data is the type definition for a Data.
@@ -3576,6 +3637,14 @@ type FaceIsPlanar struct {
 	ZAxis Point3D `json:"z_axis" yaml:"z_axis" schema:"z_axis"`
 }
 
+// FaceMap is the type definition for a FaceMap.
+type FaceMap struct {
+	// ID:
+	ID int `json:"id" yaml:"id" schema:"id,required"`
+	// Uuid:
+	Uuid string `json:"uuid" yaml:"uuid" schema:"uuid"`
+}
+
 // FaceNormal is the type definition for a FaceNormal.
 type FaceNormal struct {
 	// EntityID: The face that supplies the normal.
@@ -4003,6 +4072,26 @@ const (
 	FeatureZooCorpAuth Feature = "zoo_corp_auth"
 )
 
+// FeatureReport: In a serialized report, lengths are in meters and angles are in radians.
+type FeatureReport struct {
+	// Faces:
+	Faces []FaceMap `json:"faces" yaml:"faces" schema:"faces,required"`
+	// Features: Geometric features detected on a part.
+	Features Features `json:"features" yaml:"features" schema:"features,required"`
+}
+
+// FeatureReportCommandResponse: The response from the `FeatureReport` command.
+type FeatureReportCommandResponse struct {
+	// ReportJson: Detected manufacturing features and their face map. Lengths are in meters and angles are in radians.
+	ReportJson FeatureReport `json:"report_json" yaml:"report_json" schema:"report_json,required"`
+}
+
+// Features: Geometric features detected on a part.
+type Features struct {
+	// Holes: Detected holes by index.
+	Holes map[string]any `json:"holes" yaml:"holes" schema:"holes,required"`
+}
+
 // FileBoundingBox: A file bounding box result.
 type FileBoundingBox struct {
 	// BoundingBox: The resulting axis-aligned bounding box in the KittyCAD coordinate system (+Z up, -Y forward).
@@ -4122,6 +4211,16 @@ type FileDensity struct {
 	// UserID: The user ID of the user who created the API call.
 	UserID UUID `json:"user_id" yaml:"user_id" schema:"user_id,required"`
 }
+
+// FileDfmFeatureReportFormat: The input formats supported for DFM feature reports.
+type FileDfmFeatureReportFormat string
+
+const (
+	// FileDfmFeatureReportFormatStep: STEP (.step or .stp).
+	FileDfmFeatureReportFormatStep FileDfmFeatureReportFormat = "step"
+	// FileDfmFeatureReportFormatRhino: Rhino 3DM (.3dm).
+	FileDfmFeatureReportFormatRhino FileDfmFeatureReportFormat = "rhino"
+)
 
 // FileExportFormat: The valid types of output file formats.
 type FileExportFormat string
@@ -4295,6 +4394,12 @@ type Fillet struct {
 	SecondLength float64 `json:"second_length" yaml:"second_length" schema:"second_length"`
 }
 
+// Flat is the type definition for a Flat.
+type Flat struct {
+	// FaceID:
+	FaceID int `json:"face_id" yaml:"face_id" schema:"face_id,required"`
+}
+
 // FractionOfEdge: An edge id and an upper and lower percentage bound of the edge.
 type FractionOfEdge struct {
 	// EdgeID: The id of the edge (legacy). If both `edge_id` and `edge_specifier` are provided, `edge_specifier` takes precedence.
@@ -4425,6 +4530,42 @@ type HighlightSetEntity struct {
 	EntityID UUID `json:"entity_id" yaml:"entity_id" schema:"entity_id"`
 	// Sequence: If the client sent a sequence ID with its request, the backend sends it back.
 	Sequence int `json:"sequence" yaml:"sequence" schema:"sequence"`
+}
+
+// Hole: Hole: A detected hole's ordered sections and the opening labels in profile order.
+type Hole any
+
+// HoleBlind is the type definition for a HoleBlind.
+type HoleBlind struct {
+	// Blind:
+	Blind Blind `json:"blind" yaml:"blind" schema:"blind,required"`
+}
+
+// HoleSection: HoleSection: One section of the hole profile. Depth is the axial length of this section.
+type HoleSection any
+
+// HoleSectionBottom is the type definition for a HoleSectionBottom.
+type HoleSectionBottom struct {
+	// Bottom: The bottom of a blind hole is *always* stored as the last section of its profile. Blind-hole depth is measured from the opening to the start of this surface.
+	Bottom any `json:"bottom" yaml:"bottom" schema:"bottom,required"`
+}
+
+// HoleSectionCone: Start and end follow the order of the hole profile.
+type HoleSectionCone struct {
+	// Cone:
+	Cone Cone `json:"cone" yaml:"cone" schema:"cone,required"`
+}
+
+// HoleSectionCylinder is the type definition for a HoleSectionCylinder.
+type HoleSectionCylinder struct {
+	// Cylinder:
+	Cylinder Cylinder `json:"cylinder" yaml:"cylinder" schema:"cylinder,required"`
+}
+
+// HoleThrough is the type definition for a HoleThrough.
+type HoleThrough struct {
+	// Through:
+	Through Through `json:"through" yaml:"through" schema:"through,required"`
 }
 
 // ID is the type definition for a ID.
@@ -6175,6 +6316,22 @@ type ModelingCmdAngleStepSize struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
+// ModelingCmdArcDegrees: Create an assembly definition with its children, constraints, and starting poses. The definition's ID is the ID of this command.
+type ModelingCmdArcDegrees struct {
+	// Anchors: Anchors associated with part instances in this definition.
+	Anchors []MateTarget `json:"anchors" yaml:"anchors" schema:"anchors,required"`
+	// GroundedInstanceID: ID of the part instance to hold fixed during solving.
+	GroundedInstanceID UUID `json:"grounded_instance_id" yaml:"grounded_instance_id" schema:"grounded_instance_id,required"`
+	// Mates: Constraints between pairs of anchors in this definition.
+	Mates []Mate `json:"mates" yaml:"mates" schema:"mates,required"`
+	// PartInstances: Part instances to create as immediate children of the definition.
+	PartInstances []PartInstanceCreateParams `json:"part_instances" yaml:"part_instances" schema:"part_instances,required"`
+	// Poses: Starting poses for this definition. At least one pose is required.
+	Poses []AssemblyPose `json:"poses" yaml:"poses" schema:"poses,required"`
+	// Type:
+	Type string `json:"type" yaml:"type" schema:"type,required"`
+}
+
 // ModelingCmdAxis: Modifies the selection by simulating a "mouse click" at the given x,y window coordinate Returns ID of whatever was selected.
 type ModelingCmdAxis struct {
 	// SelectedAtWindow: Where in the window was selected
@@ -6484,14 +6641,10 @@ type ModelingCmdEngineUtilEvaluatePath struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdEntityClone: Offset a surface by a given distance.
+// ModelingCmdEntityClone: Analyze manufacturing features of a solid in the current scene.
 type ModelingCmdEntityClone struct {
-	// Distance: The distance to offset the surface by.
-	Distance float64 `json:"distance" yaml:"distance" schema:"distance,required"`
-	// Flip: Flip the newly created face.
-	Flip bool `json:"flip" yaml:"flip" schema:"flip,required"`
-	// SurfaceID: The surface to offset.
-	SurfaceID UUID `json:"surface_id" yaml:"surface_id" schema:"surface_id,required"`
+	// ObjectID: ID of a scene object containing a B-rep solid, such as the ID returned by `ImportFiles` when importing a STEP file as a B-rep. Mesh-only objects are unsupported.
+	ObjectID UUID `json:"object_id" yaml:"object_id" schema:"object_id,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -6658,26 +6811,20 @@ type ModelingCmdEntityIds struct {
 	VolumeOutputUnit UnitVolume `json:"volume_output_unit" yaml:"volume_output_unit" schema:"volume_output_unit,required"`
 }
 
-// ModelingCmdEntityLinearPattern: Create an assembly definition with its children, constraints, and starting poses. The definition's ID is the ID of this command.
+// ModelingCmdEntityLinearPattern: Define a part. Its ID is the ID of this command.
 type ModelingCmdEntityLinearPattern struct {
-	// Anchors: Anchors associated with part instances in this definition.
-	Anchors []MateTarget `json:"anchors" yaml:"anchors" schema:"anchors,required"`
-	// GroundedInstanceID: ID of the part instance to hold fixed during solving.
-	GroundedInstanceID UUID `json:"grounded_instance_id" yaml:"grounded_instance_id" schema:"grounded_instance_id,required"`
-	// Mates: Constraints between pairs of anchors in this definition.
-	Mates []Mate `json:"mates" yaml:"mates" schema:"mates,required"`
-	// PartInstances: Part instances to create as immediate children of the definition.
-	PartInstances []PartInstanceCreateParams `json:"part_instances" yaml:"part_instances" schema:"part_instances,required"`
-	// Poses: Starting poses for this definition. At least one pose is required.
-	Poses []AssemblyPose `json:"poses" yaml:"poses" schema:"poses,required"`
+	// BodyID: Geometric body that will be used for the part. Currently this removes the body from the 3D scene and moves it into the part definition.
+	BodyID UUID `json:"body_id" yaml:"body_id" schema:"body_id,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdEntityLinearPatternTransform: Gets debug information about a sketch
+// ModelingCmdEntityLinearPatternTransform: Returns the closest edge to this point.
 type ModelingCmdEntityLinearPatternTransform struct {
-	// PathID: Which path to query
-	PathID UUID `json:"path_id" yaml:"path_id" schema:"path_id,required"`
+	// ClosestTo: Find the edge closest to this point. Assumed to be in absolute coordinates, relative to global (scene) origin.
+	ClosestTo Point3D `json:"closest_to" yaml:"closest_to" schema:"closest_to,required"`
+	// ObjectID: The body whose edges are being queried. If not given, will search all bodies in the scene.
+	ObjectID UUID `json:"object_id" yaml:"object_id" schema:"object_id"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -6911,10 +7058,10 @@ type ModelingCmdModelingCmdAngle struct {
 	Version EdgeCutVersion `json:"version" yaml:"version" schema:"version"`
 }
 
-// ModelingCmdModelingCmdAxis: Sets the KCL Version used by the engine.
+// ModelingCmdModelingCmdAxis: Gets debug information about a sketch
 type ModelingCmdModelingCmdAxis struct {
-	// KclVersion: Which KCL version the following commands should be executed with.
-	KclVersion KclVersion `json:"kcl_version" yaml:"kcl_version" schema:"kcl_version,required"`
+	// PathID: Which path to query
+	PathID UUID `json:"path_id" yaml:"path_id" schema:"path_id,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -6955,10 +7102,10 @@ type ModelingCmdModelingCmdEdgeID struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdModelingCmdEntityID: Create an anchor. Its ID is the ID of this command.
+// ModelingCmdModelingCmdEntityID: Sets the KCL Version used by the engine.
 type ModelingCmdModelingCmdEntityID struct {
-	// Params: How to create the anchor.
-	Params AnchorCreateParams `json:"params" yaml:"params" schema:"params,required"`
+	// KclVersion: Which KCL version the following commands should be executed with.
+	KclVersion KclVersion `json:"kcl_version" yaml:"kcl_version" schema:"kcl_version,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -7184,14 +7331,10 @@ type ModelingCmdMovePathPen struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdNumRepetitions: Solve an assembly definition from a stored starting pose. Store the resulting pose under the client-assigned ID and return the pose with the solve status.
+// ModelingCmdNumRepetitions: Create an anchor. Its ID is the ID of this command.
 type ModelingCmdNumRepetitions struct {
-	// AssemblyDefinitionID: The assembly definition to solve.
-	AssemblyDefinitionID UUID `json:"assembly_definition_id" yaml:"assembly_definition_id" schema:"assembly_definition_id,required"`
-	// PoseIdInitial: The starting pose in that definition.
-	PoseIdInitial UUID `json:"pose_id_initial" yaml:"pose_id_initial" schema:"pose_id_initial,required"`
-	// PoseIdResult: The client-assigned ID for the resulting pose in that definition.
-	PoseIdResult UUID `json:"pose_id_result" yaml:"pose_id_result" schema:"pose_id_result,required"`
+	// Params: How to create the anchor.
+	Params AnchorCreateParams `json:"params" yaml:"params" schema:"params,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -7496,10 +7639,14 @@ type ModelingCmdSolid3DshellFace struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdSpacing: Define a part. Its ID is the ID of this command.
+// ModelingCmdSpacing: Solve an assembly definition from a stored starting pose. Store the resulting pose under the client-assigned ID and return the pose with the solve status.
 type ModelingCmdSpacing struct {
-	// BodyID: Geometric body that will be used for the part. Currently this removes the body from the 3D scene and moves it into the part definition.
-	BodyID UUID `json:"body_id" yaml:"body_id" schema:"body_id,required"`
+	// AssemblyDefinitionID: The assembly definition to solve.
+	AssemblyDefinitionID UUID `json:"assembly_definition_id" yaml:"assembly_definition_id" schema:"assembly_definition_id,required"`
+	// PoseIdInitial: The starting pose in that definition.
+	PoseIdInitial UUID `json:"pose_id_initial" yaml:"pose_id_initial" schema:"pose_id_initial,required"`
+	// PoseIdResult: The client-assigned ID for the resulting pose in that definition.
+	PoseIdResult UUID `json:"pose_id_result" yaml:"pose_id_result" schema:"pose_id_result,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -7630,18 +7777,16 @@ type ModelingCmdTrajectory struct {
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdTransform: Tell the engine you're finished execution, and it should resume rendering at high resolution.
+// ModelingCmdTransform: Tell the engine you're beginning execution, and will be sending many API calls shortly. The engine will render your geometry in reduced detail, to make execution faster. Call EndExecution to restore high quality once you're done sending commands.
 type ModelingCmdTransform struct {
+	// EnableRender: Should rendering occur, or not? If enabled, rendering will be low resolution until you call EndExecution.
+	EnableRender bool `json:"enable_render" yaml:"enable_render" schema:"enable_render,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
-// ModelingCmdTransforms: Returns the closest edge to this point.
+// ModelingCmdTransforms: Tell the engine you're finished execution, and it should resume rendering at high resolution.
 type ModelingCmdTransforms struct {
-	// ClosestTo: Find the edge closest to this point. Assumed to be in absolute coordinates, relative to global (scene) origin.
-	ClosestTo Point3D `json:"closest_to" yaml:"closest_to" schema:"closest_to,required"`
-	// ObjectID: The body whose edges are being queried. If not given, will search all bodies in the scene.
-	ObjectID UUID `json:"object_id" yaml:"object_id" schema:"object_id"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -8073,8 +8218,8 @@ type OkModelingCmdResponseDefaultCameraGetSettings struct {
 
 // OkModelingCmdResponseDefaultCameraGetView is the type definition for a OkModelingCmdResponseDefaultCameraGetView.
 type OkModelingCmdResponseDefaultCameraGetView struct {
-	// Data: The response from the 'BeginExecution'.
-	Data BeginExecution `json:"data" yaml:"data" schema:"data,required"`
+	// Data: The response from the 'OffsetSurface'.
+	Data OffsetSurface `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -8113,16 +8258,16 @@ type OkModelingCmdResponseDefaultCameraSetPerspective struct {
 
 // OkModelingCmdResponseDefaultCameraSetView is the type definition for a OkModelingCmdResponseDefaultCameraSetView.
 type OkModelingCmdResponseDefaultCameraSetView struct {
-	// Data: The response from the 'ClosestEdge'.
-	Data ClosestEdge `json:"data" yaml:"data" schema:"data,required"`
+	// Data: The response from the 'EndExecution'.
+	Data EndExecution `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
 // OkModelingCmdResponseDefaultCameraZoom is the type definition for a OkModelingCmdResponseDefaultCameraZoom.
 type OkModelingCmdResponseDefaultCameraZoom struct {
-	// Data: The response from the 'SetKclVersion'.
-	Data SetKclVersion `json:"data" yaml:"data" schema:"data,required"`
+	// Data: The response from the 'SketchGetInfo'.
+	Data SketchGetInfo `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -8415,16 +8560,16 @@ type OkModelingCmdResponseObjectVisible struct {
 
 // OkModelingCmdResponseOkModelingCmdResponseData is the type definition for a OkModelingCmdResponseOkModelingCmdResponseData.
 type OkModelingCmdResponseOkModelingCmdResponseData struct {
-	// Data: The response from the 'PartDefinitionCreate'.
-	Data PartDefinitionCreate `json:"data" yaml:"data" schema:"data,required"`
+	// Data: The response from the 'AssemblyDefinitionCreate'.
+	Data AssemblyDefinitionCreate `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
 
 // OkModelingCmdResponseOrientToFace is the type definition for a OkModelingCmdResponseOrientToFace.
 type OkModelingCmdResponseOrientToFace struct {
-	// Data: The response from the 'AssemblyDefinitionCreate'.
-	Data AssemblyDefinitionCreate `json:"data" yaml:"data" schema:"data,required"`
+	// Data: The response from the 'PartDefinitionCreate'.
+	Data PartDefinitionCreate `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -8735,8 +8880,8 @@ type OkModelingCmdResponseUpdateAnnotation struct {
 
 // OkModelingCmdResponseZoomToFit is the type definition for a OkModelingCmdResponseZoomToFit.
 type OkModelingCmdResponseZoomToFit struct {
-	// Data: The response from `AssemblySolve`.
-	Data AssemblySolve `json:"data" yaml:"data" schema:"data,required"`
+	// Data: The response from `AnchorCreate`.
+	Data AnchorCreate `json:"data" yaml:"data" schema:"data,required"`
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
@@ -8799,6 +8944,22 @@ type OkWebSocketResponseDataTrickleIce struct {
 	// Type:
 	Type string `json:"type" yaml:"type" schema:"type,required"`
 }
+
+// Opening: The geometry recognized at one open end, looking inward along the hole profile. Classification examines up to three adjacent wall sections and treats radii within 0.001 mm as equal.
+type Opening string
+
+const (
+	// OpeningStraight: A cylindrical mouth that continues alone or leads into a wider section.
+	OpeningStraight Opening = "straight"
+	// OpeningCounterSink: A taper narrowing into a cylindrical bore.
+	OpeningCounterSink Opening = "counter_sink"
+	// OpeningCounterBore: A cylindrical recess stepping down to a smaller cylindrical bore.
+	OpeningCounterBore Opening = "counter_bore"
+	// OpeningCounterDrill: A cylindrical recess tapering into a smaller cylindrical bore.
+	OpeningCounterDrill Opening = "counter_drill"
+	// OpeningUnclassified: The local wall sections do not match a built-in opening shape.
+	OpeningUnclassified Opening = "unclassified"
+)
 
 // Org: An organization.
 type Org struct {
@@ -10368,7 +10529,7 @@ type ProjectionPerspective struct {
 type PublicBundleOffer struct {
 	// CreditCents: General Zoo credit granted.
 	CreditCents int `json:"credit_cents" yaml:"credit_cents" schema:"credit_cents,required"`
-	// PriceCents: Price before tax.
+	// PriceCents: Price including tax.
 	PriceCents int `json:"price_cents" yaml:"price_cents" schema:"price_cents,required"`
 }
 
@@ -11774,6 +11935,16 @@ type TextToCadResponseResultsPage struct {
 	NextPage string `json:"next_page" yaml:"next_page" schema:"next_page"`
 }
 
+// Through is the type definition for a Through.
+type Through struct {
+	// EndOpening: The geometry recognized at one open end, looking inward along the hole profile. Classification examines up to three adjacent wall sections and treats radii within 0.001 mm as equal.
+	EndOpening Opening `json:"end_opening" yaml:"end_opening" schema:"end_opening,required"`
+	// Profile:
+	Profile []HoleSection `json:"profile" yaml:"profile" schema:"profile,required"`
+	// StartOpening: The geometry recognized at one open end, looking inward along the hole profile. Classification examines up to three adjacent wall sections and treats radii within 0.001 mm as equal.
+	StartOpening Opening `json:"start_opening" yaml:"start_opening" schema:"start_opening,required"`
+}
+
 // ToggleGraphics: The response from the 'ToggleGraphics'.
 type ToggleGraphics struct {
 }
@@ -13117,6 +13288,8 @@ type ZookeeperOpenAiIntermediateResponseCheckpoint struct {
 
 // ZookeeperOpenAiResponseCheckpoint is the type definition for a ZookeeperOpenAiResponseCheckpoint.
 type ZookeeperOpenAiResponseCheckpoint struct {
+	// InstructionPrefixFingerprint: Opaque fingerprint of the static instructions stored with this response.
+	InstructionPrefixFingerprint string `json:"instruction_prefix_fingerprint" yaml:"instruction_prefix_fingerprint" schema:"instruction_prefix_fingerprint"`
 	// ResponseID: OpenAI Responses API response identifier.
 	ResponseID string `json:"response_id" yaml:"response_id" schema:"response_id,required"`
 }

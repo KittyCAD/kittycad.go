@@ -1432,6 +1432,62 @@ func (s *FileService) CreateDensity(srcFormat FileImportFormat, materialMass flo
 
 }
 
+// CreateDfmFeatureReport: Get CAD file DFM feature report.
+// Upload a STEP or Rhino 3DM file containing a single B-rep solid. The engine imports the solid and returns its manufacturing feature report as JSON. Currently, only blind and through holes are reported. Lengths are in meters and angles are in radians. The request body can be up to 25 MB.
+//
+// Parameters
+//
+//   - `srcFormat`: The input formats supported for DFM feature reports.
+//   - `body`
+func (s *FileService) CreateDfmFeatureReport(srcFormat FileDfmFeatureReportFormat, body []byte) (*FeatureReport, error) {
+	// Create the url.
+	path := "/file/dfm-feature-report"
+	targetURL := resolveRelative(s.client.server, path)
+
+	b := bytes.NewReader(body)
+
+	// Create the request.
+	req, err := http.NewRequest("POST", targetURL, b)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %v", err)
+	}
+
+	// Add our headers.
+	req.Header.Add("Content-Type", "application/octet-stream")
+
+	// Add the parameters to the url.
+	if err := expandURL(req.URL, map[string]string{
+		"src_format": string(srcFormat),
+	}); err != nil {
+		return nil, fmt.Errorf("expanding URL with parameters failed: %v", err)
+	}
+
+	// Send the request.
+	resp, err := s.client.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("error sending request: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// Check the response.
+	if err := checkResponse(resp); err != nil {
+		return nil, err
+	}
+
+	// Decode the body from the response.
+	if resp.Body == nil {
+		return nil, errors.New("request returned an empty body in the response")
+	}
+	var decoded FeatureReport
+	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("error decoding response body: %v", err)
+	}
+
+	// Return the response.
+	return &decoded, nil
+
+}
+
 // CreateFileExecution: Execute a Zoo program in a specific language.
 // Parameters
 //

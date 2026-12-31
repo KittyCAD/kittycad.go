@@ -233,6 +233,14 @@
  },
  {
   "value": {
+   "example": "// CreateDfmFeatureReport: Get CAD file DFM feature report.\n// \n// Upload a STEP or Rhino 3DM file containing a single B-rep solid. The engine imports the solid and returns its manufacturing feature report as JSON. Currently, only blind and through holes are reported. Lengths are in meters and angles are in radians. The request body can be up to 25 MB.\n// \n// \n// Parameters\n// \n// \t- `srcFormat`: The input formats supported for DFM feature reports.\n// \t- `body`\n// \n// CreateDfmFeatureReport: Get CAD file DFM feature report.\n// Upload a STEP or Rhino 3DM file containing a single B-rep solid. The engine imports the solid and returns its manufacturing feature report as JSON. Currently, only blind and through holes are reported. Lengths are in meters and angles are in radians. The request body can be up to 25 MB.\n//\n// Parameters\n//\n//   - `srcFormat`: The input formats supported for DFM feature reports.\n//   - `body`\nfunc ExampleFileService_CreateDfmFeatureReport() {\n\tclient, err := kittycad.NewClientFromEnv(\"your apps user agent\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tresult, err := client.File.CreateDfmFeatureReport(\"\", []byte(\"some-binary\"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tfmt.Printf(\"%#v\", result)\n\n}\n",
+   "libDocsLink": "https://pkg.go.dev/github.com/kittycad/kittycad.go/#FileService.CreateDfmFeatureReport"
+  },
+  "op": "add",
+  "path": "/paths/~1file~1dfm-feature-report/post/x-go"
+ },
+ {
+  "value": {
    "example": "// CreateFileExecution: Execute a Zoo program in a specific language.\n// \n// \n// Parameters\n// \n// \t- `lang`: The language code is written in.\n// \t- `output`\n// \t- `body`\n// \n// CreateFileExecution: Execute a Zoo program in a specific language.\n// Parameters\n//\n//   - `lang`: The language code is written in.\n//   - `output`\n//   - `body`\nfunc ExampleExecutorService_CreateFileExecution() {\n\tclient, err := kittycad.NewClientFromEnv(\"your apps user agent\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tresult, err := client.Executor.CreateFileExecution(\"\", \"some-string\", []byte(\"some-binary\"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\tfmt.Printf(\"%#v\", result)\n\n}\n",
    "libDocsLink": "https://pkg.go.dev/github.com/kittycad/kittycad.go/#ExecutorService.CreateFileExecution"
   },

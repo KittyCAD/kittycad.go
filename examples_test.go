@@ -657,6 +657,28 @@ func ExampleFileService_CreateDensity() {
 
 }
 
+// CreateDfmFeatureReport: Get CAD file DFM feature report.
+// Upload a STEP or Rhino 3DM file containing a single B-rep solid. The engine imports the solid and returns its manufacturing feature report as JSON. Currently, only blind and through holes are reported. Lengths are in meters and angles are in radians. The request body can be up to 25 MB.
+//
+// Parameters
+//
+//   - `srcFormat`: The input formats supported for DFM feature reports.
+//   - `body`
+func ExampleFileService_CreateDfmFeatureReport() {
+	client, err := kittycad.NewClientFromEnv("your apps user agent")
+	if err != nil {
+		panic(err)
+	}
+
+	result, err := client.File.CreateDfmFeatureReport("", []byte("some-binary"))
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("%#v", result)
+
+}
+
 // CreateFileExecution: Execute a Zoo program in a specific language.
 // Parameters
 //
